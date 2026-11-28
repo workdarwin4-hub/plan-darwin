@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Market Plan - Multi-Shift Management System</title>
+    <title>Market Plan & Breadfast Receiving</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -44,6 +44,8 @@
             --accent: #10b981;
             --pink: #ec4899;
             --danger: #ef4444;
+            --warning: #eab308;
+            --breadfast: #5c2d91;
             --bg: #090d16;
             --card-bg: #111827;
             --border: #1f2937;
@@ -58,6 +60,8 @@
             --accent: #059669;
             --pink: #db2777;
             --danger: #dc2626;
+            --warning: #ca8a04;
+            --breadfast: #5c2d91;
             --bg: #f1f5f9;
             --card-bg: #ffffff;
             --border: #cbd5e1;
@@ -85,59 +89,80 @@
         }
         .btn {
             background: linear-gradient(135deg, var(--secondary), #2563eb); color: white; border: none; padding: 12px 24px; border-radius: 10px;
-            font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+            font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(59,130,246,0.3);
         }
-        .btn:hover { opacity: 0.95; transform: translateY(-2px); }
+        .btn:hover { opacity: 0.95; transform: translateY(-1px); }
         .btn-pink { background: linear-gradient(135deg, var(--pink), #db2777); box-shadow: 0 4px 12px rgba(236,72,153,0.3); }
         .btn-danger { background: var(--danger); box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
         .btn-success { background: var(--accent); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
         .btn-warning { background: #f59e0b; box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+        .btn-purple { background: linear-gradient(135deg, #7c3aed, #5c2d91); box-shadow: 0 4px 12px rgba(124,58,237,0.35); }
 
-        #app-container, #admin-container { display: none; flex-direction: column; min-height: 100vh; }
+        #app-container, #admin-container, #receiving-container { display: none; flex-direction: column; min-height: 100vh; }
         header {
-            background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 16px 32px;
-            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+            background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 14px 28px;
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 12px;
         }
         .logo-area { display: flex; align-items: center; gap: 12px; }
-        .logo-area h2 { font-size: 24px; font-weight: 900; background: linear-gradient(135deg, #3b82f6, var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-area h2 { font-size: 22px; font-weight: 900; background: linear-gradient(135deg, #3b82f6, var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .bf-brand-logo {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, #4c1d95, #7e22ce);
+            color: #ffffff; padding: 6px 14px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 6px 16px rgba(126,34,206,0.35);
+        }
+        .bf-brand-logo .bf-mark {
+            background: #ffffff; color: #5c2d91; font-weight: 900; font-size: 16px;
+            width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        }
+        .bf-brand-logo .bf-text { font-weight: 900; font-size: 17px; letter-spacing: 0.4px; }
+
         .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .tab-btn {
-            background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 16px;
-            border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;
+            background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 14px;
+            border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 13px;
         }
         .tab-btn.active, .tab-btn:hover { background: var(--secondary); color: white; border-color: var(--secondary); }
+        .tab-btn.bf-tab.active, .tab-btn.bf-tab:hover { background: #7e22ce; border-color: #7e22ce; color: #fff; }
 
-        main { padding: 32px; max-width: 1400px; margin: 0 auto; width: 100%; flex: 1; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+        main { padding: 28px; max-width: 1450px; margin: 0 auto; width: 100%; flex: 1; }
+        .tab-content, .recv-tab-content { display: none; }
+        .tab-content.active, .recv-tab-content.active { display: block; }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 24px; }
-        .stat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 20px; border-radius: 14px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .stat-card h4 { color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
-        .stat-card .val { font-size: 26px; font-weight: 900; color: var(--pink); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 22px; }
+        .stat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 18px; border-radius: 14px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .stat-card h4 { color: var(--text-muted); font-size: 13px; margin-bottom: 6px; }
+        .stat-card .val { font-size: 24px; font-weight: 900; color: var(--pink); }
 
-        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
         .search-box {
-            background: var(--card-bg); border: 1px solid var(--border); padding: 8px 16px; border-radius: 10px;
-            display: flex; align-items: center; gap: 8px; width: 320px;
+            background: var(--card-bg); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px;
+            display: flex; align-items: center; gap: 8px; width: 300px;
         }
         .search-box input { background: transparent; border: none; color: var(--text); outline: none; width: 100%; font-size: 14px; }
 
         .section-title { font-size: 18px; font-weight: 800; color: var(--pink); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-        
-        .supports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px; }
-        .support-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-        .support-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-        .support-items-list { display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 4px; }
+        .section-title.purple { color: #c084fc; }
+
+        .inspector-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px;
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.35);
+        }
+        .inspector-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; align-items: start; margin-top: 12px; }
+        .inspector-result-box {
+            background: var(--select-bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-height: 82px;
+        }
+
+        .supports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .support-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+        .support-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; gap: 8px; }
+        .support-items-list { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 4px; }
         .support-item-row { display: flex; gap: 8px; align-items: center; }
 
         .table-responsive { 
-            background: var(--card-bg); 
-            border: 1px solid var(--border); 
-            border-radius: 14px; 
-            overflow-x: auto; 
-            -webkit-overflow-scrolling: touch;
-            margin-bottom: 24px; 
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; 
+            overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 24px; 
             box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
         }
         
@@ -146,18 +171,27 @@
         th { background: var(--select-bg); color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
         tr:hover { background: rgba(100,100,100,0.03); }
         
-        select, input[type="text"] {
-            width: 100%; background: var(--select-bg); border: 1px solid var(--border); color: var(--text); padding: 10px 14px;
+        select, input[type="text"], input[type="number"] {
+            width: 100%; background: var(--select-bg); border: 1px solid var(--border); color: var(--text); padding: 9px 12px;
             border-radius: 8px; font-size: 14px; outline: none; transition: 0.2s;
         }
         select:focus, input:focus { border-color: var(--pink); box-shadow: 0 0 0 2px rgba(236,72,153,0.2); }
 
-        select.conflict { 
-            background: rgba(239, 68, 68, 0.4) !important; 
-            border: 2px solid var(--danger) !important; 
-            color: #ffffff !important;
-            font-weight: 900;
+        /* ألوان التوزيع المطلوبة: مرة واحدة أصفر، مرتين أو أكتر أخضر في الناحيتين */
+        select.assigned-once {
+            background: rgba(234, 179, 8, 0.22) !important;
+            border: 2px solid #eab308 !important;
+            color: var(--text) !important;
+            font-weight: 800;
         }
+        select.assigned-multi {
+            background: rgba(16, 185, 129, 0.25) !important;
+            border: 2px solid #10b981 !important;
+            color: var(--text) !important;
+            font-weight: 800;
+        }
+        tr.row-once { background: rgba(234, 179, 8, 0.08); }
+        tr.row-multi { background: rgba(16, 185, 129, 0.09); }
 
         .db-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
         .form-card { background: var(--card-bg); border: 1px solid var(--border); padding: 24px; border-radius: 14px; height: fit-content; }
@@ -193,15 +227,11 @@
             max-height: 200px; overflow-y: auto; background: var(--select-bg); border: 1px solid var(--border);
             border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
         }
-        .checkbox-item {
-            display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; color: var(--text);
-        }
-        .checkbox-item input[type="checkbox"] {
-            width: 18px; height: 18px; accent-color: var(--pink); cursor: pointer;
-        }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; color: var(--text); }
+        .checkbox-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--pink); cursor: pointer; }
 
         @media(max-width: 768px) {
-            .db-grid, .supports-grid, .export-supports-section { grid-template-columns: 1fr; }
+            .db-grid, .supports-grid, .export-supports-section, .inspector-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -211,7 +241,7 @@
     <div id="login-screen">
         <div class="login-card">
             <h1>Market Plan</h1>
-            <p>Enter your shift or admin password</p>
+            <p>Enter your shift, receiving, or admin password</p>
             <input type="password" id="pass-input" class="login-input" placeholder="•••••" onkeydown="if(event.key === 'Enter') checkLogin()">
             <button class="btn btn-pink" onclick="checkLogin()">Login</button>
             <p id="login-err" style="color: var(--danger); margin-top: 12px; font-size: 13px; display: none;">Invalid Password</p>
@@ -262,15 +292,15 @@
             </div>
         </header>
         <main>
-            <div class="section-title">⚙️ Shift Passwords & Security Control (Live Active Users)</div>
+            <div class="section-title">⚙️ Shift & Receiving Passwords Control</div>
             <div class="table-responsive" style="margin-bottom: 32px;">
                 <table>
                     <thead>
                         <tr>
-                            <th>Shift Name</th>
+                            <th>Section / Shift Name</th>
                             <th>Current Password</th>
-                            <th>Shift Status</th>
-                            <th>Currently Active Users Online</th>
+                            <th>Status</th>
+                            <th>Active Users</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -278,12 +308,173 @@
                 </table>
             </div>
 
-            <div class="section-title">📂 Global Records Review Across All Shifts</div>
+            <div class="section-title">📂 Global Access Overview</div>
             <div id="admin-records-container" style="display: flex; flex-direction: column; gap: 16px;"></div>
         </main>
     </div>
 
-    <!-- APP MAIN CONTAINER -->
+    <!-- BREADFAST RECEIVING SYSTEM ( zee101 ) -->
+    <div id="receiving-container">
+        <header>
+            <div class="logo-area">
+                <div class="bf-brand-logo">
+                    <span class="bf-mark">B</span>
+                    <span class="bf-text">breadfast</span>
+                </div>
+                <span style="font-size: 12px; background: rgba(126,34,206,0.18); color: #c084fc; border: 1px solid rgba(192,132,252,0.35); padding: 3px 10px; border-radius: 6px; font-weight: 800;">Receiving & Dispatching</span>
+            </div>
+            <div class="nav-tabs">
+                <button class="tab-btn bf-tab active" onclick="switchRecvTab('plan', this)">📋 Dispatch & Categories</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('teams', this)">👥 Teams (Dispatch & Receiving)</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('records', this)">🗂️ Saved Plans & Excel</button>
+                <button class="tab-btn" onclick="toggleTheme()" style="background: var(--border); color: var(--text); border: none;">💡 Theme</button>
+                <button class="tab-btn btn-danger" style="color: white;" onclick="location.reload()">Logout</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="recv-tab-plan" class="recv-tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>All 3 Shifts Branches</h4>
+                        <div class="val" id="recv-stat-branches" style="color: var(--secondary);">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Assigned Branches Today</h4>
+                        <div class="val" id="recv-stat-assigned" style="color: var(--accent);">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Once (Yellow) / Multi (Green)</h4>
+                        <div class="val" style="font-size: 18px;">
+                            <span id="recv-stat-once" style="color: #eab308;">0</span> / <span id="recv-stat-multi" style="color: #10b981;">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Receiving Categories</h4>
+                        <div class="val" id="recv-stat-cats" style="color: #c084fc;">0</div>
+                    </div>
+                </div>
+
+                <!-- كشف المندوب (أمس واليوم + أماكن التوزيع) -->
+                <div class="inspector-card">
+                    <div class="section-title purple" style="margin-bottom: 6px;">🔎 فحص المندوب: مقارنة أمس واليوم + مكانه فين دلوقتي</div>
+                    <p style="color: var(--text-muted); font-size: 13px;">اكتب اسم المندوب أو اختاره عشان تعرف طلع كام فرع إمبارح، هل طلع فرعين ولا فرع واحد إمبارح وانهارده، وموزع فين النهاردة.</p>
+                    <div class="inspector-grid">
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <input type="text" id="inspector-search-input" placeholder="اكتب اسم المندوب للبحث أو الفحص..." oninput="renderDispatcherInspector()">
+                            <select id="inspector-select" onchange="document.getElementById('inspector-search-input').value = this.value; renderDispatcherInspector();">
+                                <option value="">-- أو اختر مندوب ديسباتشنج من القائمة --</option>
+                            </select>
+                        </div>
+                        <div id="inspector-result" class="inspector-result-box">
+                            <span style="color: var(--text-muted); font-size: 13px;">اختر أو اكتب اسم مندوب لعرض حالته في خطة أمس واليوم.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" id="recv-branch-search" placeholder="سرش على فرع أو مندوب طالع..." oninput="renderReceivingBranchesTable()">
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-warning" style="width: auto;" onclick="clearCurrentReceivingPlan()">🔄 بلان جديدة</button>
+                        <button class="btn btn-success" style="width: auto;" onclick="saveReceivingPlanRecord()">💾 حفظ البلان بالتاريخ</button>
+                        <button class="btn btn-purple" style="width: auto;" onclick="exportReceivingExcel(null)">📥 تحميل شيت إكسيل للتسليم</button>
+                    </div>
+                </div>
+
+                <!-- قسم الريسيفنج: الكاتيجوريهات + عدد المراجعين -->
+                <div style="margin-bottom: 28px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                        <div class="section-title purple" style="margin: 0;">📦 كاتيجوريهات الريسيفنج (مراجعة الشيفتات حسب العدد)</div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <input type="text" id="new-category-name" placeholder="اسم كاتيجوري جديد..." style="width: 210px;">
+                            <input type="number" id="new-category-count" min="1" max="30" value="2" style="width: 85px;" title="عدد المراجعين">
+                            <button class="btn btn-purple" style="width: auto; padding: 9px 16px; font-size: 13px;" onclick="addCustomReceivingCategory()">+ إضافة كاتيجوري</button>
+                        </div>
+                    </div>
+                    <div id="receiving-categories-grid" class="supports-grid"></div>
+                </div>
+
+                <!-- جدول فروع الـ 3 شيفتات + مندوب الديسباتشنج -->
+                <div class="section-title">🚚 فروع الـ 3 شيفتات (توزيع الديسباتشنج: أصفر = مرة واحدة | أخضر = مرتين فأكثر)</div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th style="width: 35%;">اسم الفرع</th>
+                                <th style="width: 45%;">مندوب الديسباتشنج الطالع</th>
+                                <th style="width: 20%;">حالة التوزيع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recv-branches-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- تبويب تيم الديسباتشنج وتيم الريسيفنج -->
+            <div id="recv-tab-teams" class="recv-tab-content">
+                <div class="db-grid">
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 16px; font-size: 18px; color: #c084fc;">إضافة عضو لفريق الديسباتشنج أو الريسيفنج</h3>
+                        <div class="form-group">
+                            <label>نوع الفريق</label>
+                            <select id="recv-team-role">
+                                <option value="dispatch">تيم الديسباتشنج (اللي بيطلعوا الفروع)</option>
+                                <option value="receiving">تيم الريسيفنج (اللي بيستلموا ويراجعوا)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الاسم بالكامل</label>
+                            <input type="text" id="recv-member-name" placeholder="مثال: أحمد حسن">
+                        </div>
+                        <div class="form-group">
+                            <label>كود HR (اختياري)</label>
+                            <input type="text" id="recv-member-hr" placeholder="مثال: HR501">
+                        </div>
+                        <button class="btn btn-purple" onclick="addReceivingTeamMember()">إضافة للفريق</button>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div class="table-responsive" style="margin-bottom: 0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th colspan="4" style="color: var(--pink);">🚚 تيم الديسباتشنج (Dispatching Team)</th>
+                                    </tr>
+                                    <tr><th>#</th><th>الاسم</th><th>HR</th><th>حذف</th></tr>
+                                </thead>
+                                <tbody id="recv-dispatch-team-tbody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-responsive" style="margin-bottom: 0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th colspan="4" style="color: #c084fc;">📥 تيم الريسيفنج (Receiving Team)</th>
+                                    </tr>
+                                    <tr><th>#</th><th>الاسم</th><th>HR</th><th>حذف</th></tr>
+                                </thead>
+                                <tbody id="recv-receiving-team-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب السجلات المحفوظة -->
+            <div id="recv-tab-records" class="recv-tab-content">
+                <div class="section-title purple">🗂️ سجل خطط الريسيفنج والديسباتشنج المحفوظة</div>
+                <div id="recv-records-list" style="display: flex; flex-direction: column; gap: 14px;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- APP MAIN CONTAINER (MORNING / BETWEEN / NIGHT SHIFTS) -->
     <div id="app-container">
         <header>
             <div class="logo-area">
@@ -301,7 +492,6 @@
         </header>
 
         <main>
-            <!-- TAB 1: ALLOCATION & SUPPORTS -->
             <div id="tab-allocation" class="tab-content active">
                 <div class="stats-grid">
                     <div class="stat-card">
@@ -330,13 +520,12 @@
                     </div>
                 </div>
 
-                <!-- SUPPORTS -->
                 <div style="margin-bottom: 32px;">
-                    <div class="section-title">Daily Support Allocation</div>
+                    <div class="section-title">🍫 Daily Support Allocation</div>
                     <div class="supports-grid">
                         <div class="support-box">
                             <div class="support-box-header">
-                                <h4 style="color: #f59e0b; font-size: 15px; font-weight: 800;">Snacks Support</h4>
+                                <h4 style="color: #f59e0b; font-size: 15px; font-weight: 800;">🍿 Snacks Support</h4>
                                 <button class="btn btn-success" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="addSupportItem('snacks')">+ Add Support</button>
                             </div>
                             <div class="support-items-list" id="snacks-list-container"></div>
@@ -344,7 +533,7 @@
 
                         <div class="support-box">
                             <div class="support-box-header">
-                                <h4 style="color: var(--pink); font-size: 15px; font-weight: 800;">Chocolate Support</h4>
+                                <h4 style="color: var(--pink); font-size: 15px; font-weight: 800;">🍫 Chocolate Support</h4>
                                 <button class="btn btn-success" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="addSupportItem('chocolate')">+ Add Support</button>
                             </div>
                             <div class="support-items-list" id="chocolate-list-container"></div>
@@ -360,7 +549,6 @@
                     </div>
                 </div>
 
-                <!-- BRANCHES -->
                 <div class="section-title">📍 Branch Dispatcher Allocation</div>
                 <div class="table-responsive">
                     <table>
@@ -393,15 +581,14 @@
                             <tbody id="export-branches-tbody"></tbody>
                         </table>
                         <div class="export-supports-section">
-                            <div class="export-support-card"><h4>Snacks Support</h4><ul id="export-snacks-ul"></ul></div>
-                            <div class="export-support-card"><h4>Chocolate Support</h4><ul id="export-chocolate-ul"></ul></div>
+                            <div class="export-support-card"><h4>🍿 Snacks Support</h4><ul id="export-snacks-ul"></ul></div>
+                            <div class="export-support-card"><h4>🍫 Chocolate Support</h4><ul id="export-chocolate-ul"></ul></div>
                             <div class="export-support-card"><h4>Ambient Support OUT</h4><ul id="export-ambient-ul"></ul></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 2: DATABASE -->
             <div id="tab-database" class="tab-content">
                 <div class="db-grid">
                     <div class="form-card">
@@ -419,7 +606,6 @@
                 </div>
             </div>
 
-            <!-- TAB 3: BRANCHES -->
             <div id="tab-branches" class="tab-content">
                 <div class="db-grid">
                     <div class="form-card">
@@ -436,7 +622,6 @@
                 </div>
             </div>
 
-            <!-- TAB 4: RECORDS -->
             <div id="tab-records" class="tab-content">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
                     <h3 style="font-size: 18px; color: var(--pink);">Historical Daily Records</h3>
@@ -455,7 +640,8 @@
         let globalShiftsMeta = {
             morning: { pass: "ziad101", enabled: true, title: "Morning Shift" },
             between: { pass: "94531", enabled: true, title: "Between Shift" },
-            night: { pass: "ziad102", enabled: true, title: "Night Shift" }
+            night: { pass: "ziad102", enabled: true, title: "Night Shift" },
+            receiving: { pass: "zee101", enabled: true, title: "Breadfast Receiving" }
         };
 
         let shiftData = {
@@ -475,8 +661,67 @@
             night: { branchesList: [], teamMembers: [], allocations: {}, supportsAllocation: { snacks: [], chocolate: [], ambient: [] }, dailyRecords: [] }
         };
 
+        const ALL_THREE_SHIFTS_BRANCHES = [
+            "October 1", "October 2", "October 3", "October 4", "October 5", "October 6", "October 7",
+            "Sheikh Zayed 1", "Sheikh Zayed 2", "Sheikh Zayed 3", "Sheikh Zayed 4",
+            "Hadayek El Ahram 1",
+            "Haram 1", "Haram 2",
+            "Agouza 1",
+            "Dokki 1",
+            "Garden City 1",
+            "Maadi 1", "Maadi 2", "Maadi 3", "Maadi 4", "Maadi 5",
+            "Helwan 1",
+            "Mokattam 1", "Mokattam 2",
+            "Al Rehab 1", "Al Rehab 2",
+            "New Cairo 1",
+            "Heliopolis 1", "Heliopolis 2", "Heliopolis 3", "Heliopolis 4", "Heliopolis 5",
+            "Madinaty 1", "Madinaty 2",
+            "Obour 1", "Obour 2",
+            "Shorouk 1", "Shorouk 2", "Shorouk 3",
+            "Nasr City 1", "Nasr City 2", "Nasr City 3", "Nasr City 4",
+            "Sheraton 1",
+            "Nozha 1",
+            "Ein Shams 1",
+            "El Zaher 1",
+            "Shobra 1",
+            "Alexandria 1", "Alexandria 2", "Alexandria 3",
+            "Mansoura 1", "Mansoura 2",
+            "Port Said 1",
+            "Manial 1"
+        ];
+
+        const DEFAULT_RECEIVING_CATEGORIES = [
+            { id: "choco_wh", name: "شوكلت وير هاوس", requiredCount: 2, members: [] },
+            { id: "soda", name: "صودا", requiredCount: 2, members: [] },
+            { id: "milk", name: "ميلك", requiredCount: 2, members: [] },
+            { id: "juice", name: "جوس", requiredCount: 2, members: [] },
+            { id: "snacks", name: "سناكس", requiredCount: 2, members: [] },
+            { id: "food", name: "فود", requiredCount: 2, members: [] },
+            { id: "food_cupboard_1", name: "فود كابورد ١", requiredCount: 2, members: [] },
+            { id: "food_cupboard_2", name: "فود كابورد ٢", requiredCount: 2, members: [] },
+            { id: "personal_care", name: "بيرسونال كير", requiredCount: 2, members: [] },
+            { id: "personal_care_2", name: "بيرسونال كير ٢", requiredCount: 2, members: [] },
+            { id: "pet_care", name: "بيت كير", requiredCount: 2, members: [] },
+            { id: "home_care", name: "هوم كير", requiredCount: 2, members: [] },
+            { id: "coffee_drinks_bundle", name: "كوفي اند ازر درينك + بي اف سي بينز + بي اف سي كابسول + موود", requiredCount: 2, members: [] },
+            { id: "cosmetics", name: "كوميدتس", requiredCount: 2, members: [] },
+            { id: "vitamin", name: "فيتامين", requiredCount: 2, members: [] },
+            { id: "tortilla", name: "تورتيلا", requiredCount: 2, members: [] },
+            { id: "situation_games", name: "سيتويشن جيمز", requiredCount: 2, members: [] }
+        ];
+
+        let receivingState = {
+            dispatchTeam: [],
+            receivingTeam: [],
+            branchesList: [...ALL_THREE_SHIFTS_BRANCHES],
+            branchAssignments: {},
+            categories: JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES)),
+            records: []
+        };
+
         let adminPass = "darwin101";
         let isLocalAction = false;
+        let isRecvLocalAction = false;
         let liveActiveUsers = {};
 
         function initGlobalMetaSync() {
@@ -484,7 +729,10 @@
             window.fbOnValue(metaRef, (snapshot) => {
                 const data = snapshot.val();
                 if(data) {
-                    globalShiftsMeta = data;
+                    globalShiftsMeta = { ...globalShiftsMeta, ...data };
+                    if(!globalShiftsMeta.receiving) {
+                        globalShiftsMeta.receiving = { pass: "zee101", enabled: true, title: "Breadfast Receiving" };
+                    }
                 } else {
                     window.fbSet(metaRef, globalShiftsMeta);
                 }
@@ -527,13 +775,24 @@
                 return;
             }
 
-            let foundShift = null;
-            for(let key in globalShiftsMeta) {
-                if(globalShiftsMeta[key].pass === val) {
-                    foundShift = key;
-                    break;
+            if(globalShiftsMeta.receiving && globalShiftsMeta.receiving.pass === val) {
+                if(!globalShiftsMeta.receiving.enabled) {
+                    alert("Receiving section is currently disabled by Admin.");
+                    return;
                 }
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('receiving-container').style.display = 'flex';
+                registerUserPresence('receiving');
+                initReceivingRealtimeSync();
+                return;
             }
+
+            let foundShift = null;
+            ['morning', 'between', 'night'].forEach(key => {
+                if(globalShiftsMeta[key] && globalShiftsMeta[key].pass === val) {
+                    foundShift = key;
+                }
+            });
 
             if(foundShift) {
                 if(!globalShiftsMeta[foundShift].enabled) {
@@ -554,10 +813,10 @@
         }
         window.checkLogin = checkLogin;
 
-        function registerUserPresence(shiftKey) {
+        function registerUserPresence(sectionKey) {
             try {
                 const sessionId = 'user_' + Math.random().toString(36).substring(2, 9);
-                const presenceRef = window.fbRef(window.fbDB, `shifts_stable_v1_active_users/${shiftKey}/${sessionId}`);
+                const presenceRef = window.fbRef(window.fbDB, `shifts_stable_v1_active_users/${sectionKey}/${sessionId}`);
                 window.fbSet(presenceRef, { onlineAt: new Date().toLocaleTimeString() });
                 window.fbOnDisconnect(presenceRef).remove();
             } catch(e) {
@@ -565,6 +824,492 @@
             }
         }
 
+        /* ================= RECEIVING SYSTEM LOGIC ================= */
+        function switchRecvTab(tabName, btn) {
+            document.querySelectorAll('.recv-tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn.bf-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('recv-tab-' + tabName).classList.add('active');
+            if(btn) btn.classList.add('active');
+            if(tabName === 'teams') renderReceivingTeams();
+            if(tabName === 'records') renderReceivingRecords();
+        }
+        window.switchRecvTab = switchRecvTab;
+
+        function initReceivingRealtimeSync() {
+            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v1/');
+            window.fbOnValue(recvRef, (snapshot) => {
+                if(isRecvLocalAction) return;
+                const data = snapshot.val();
+                if(data) {
+                    receivingState.dispatchTeam = data.dispatchTeam || [];
+                    receivingState.receivingTeam = data.receivingTeam || [];
+                    receivingState.branchesList = (data.branchesList && data.branchesList.length > 0) ? data.branchesList : [...ALL_THREE_SHIFTS_BRANCHES];
+                    receivingState.branchAssignments = data.branchAssignments || {};
+                    receivingState.categories = (data.categories && data.categories.length > 0) ? data.categories : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
+                    receivingState.records = data.records ? (Array.isArray(data.records) ? data.records : Object.values(data.records)) : [];
+                }
+                renderReceivingUI();
+            });
+        }
+
+        function saveReceivingToCloud() {
+            isRecvLocalAction = true;
+            window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v1/'), receivingState).then(() => {
+                setTimeout(() => { isRecvLocalAction = false; }, 350);
+            });
+        }
+
+        function renderReceivingUI() {
+            renderInspectorSelect();
+            renderReceivingCategoriesGrid();
+            renderReceivingBranchesTable();
+            renderDispatcherInspector();
+            renderReceivingTeams();
+            renderReceivingRecords();
+        }
+
+        function getDispatchAssignmentCounts() {
+            let counts = {};
+            receivingState.branchesList.forEach(branch => {
+                const rep = receivingState.branchAssignments[branch] || '';
+                if(rep && rep !== '' && rep !== 'Without Dispatcher') {
+                    counts[rep] = (counts[rep] || 0) + 1;
+                }
+            });
+            return counts;
+        }
+
+        function renderInspectorSelect() {
+            const sel = document.getElementById('inspector-select');
+            if(!sel) return;
+            const currentVal = sel.value;
+            let namesSet = new Set();
+            receivingState.dispatchTeam.forEach(m => namesSet.add(m.name));
+            Object.values(receivingState.branchAssignments || {}).forEach(v => {
+                if(v && v !== 'Without Dispatcher') namesSet.add(v);
+            });
+
+            let html = '<option value="">-- أو اختر مندوب ديسباتشنج من القائمة --</option>';
+            Array.from(namesSet).sort().forEach(name => {
+                html += `<option value="${name}" ${name === currentVal ? 'selected' : ''}>${name}</option>`;
+            });
+            sel.innerHTML = html;
+        }
+
+        function renderDispatcherInspector() {
+            const box = document.getElementById('inspector-result');
+            if(!box) return;
+            const query = (document.getElementById('inspector-search-input')?.value || '').trim().toLowerCase();
+            if(!query) {
+                box.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">اختر أو اكتب اسم مندوب لعرض حالته في خطة أمس واليوم.</span>';
+                return;
+            }
+
+            let matchedNames = new Set();
+            receivingState.dispatchTeam.forEach(m => {
+                if(m.name.toLowerCase().includes(query)) matchedNames.add(m.name);
+            });
+            Object.values(receivingState.branchAssignments || {}).forEach(rep => {
+                if(rep && rep !== 'Without Dispatcher' && rep.toLowerCase().includes(query)) matchedNames.add(rep);
+            });
+
+            const todayIso = new Date().toISOString().split('T')[0];
+            const yesterdayDate = new Date(Date.now() - 86400000);
+            const yesterdayIso = yesterdayDate.toISOString().split('T')[0];
+
+            const records = receivingState.records || [];
+            let yesterdayRec = records.find(r => r.dateIso === yesterdayIso);
+            if(!yesterdayRec) {
+                yesterdayRec = records.find(r => r.dateIso !== todayIso);
+            }
+
+            if(matchedNames.size === 0) {
+                box.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">لا يوجد مندوب مطابق لـ "<strong>${query}</strong>".</span>`;
+                return;
+            }
+
+            let outputHtml = '';
+            matchedNames.forEach(repName => {
+                let todayBranches = [];
+                receivingState.branchesList.forEach(br => {
+                    if(receivingState.branchAssignments[br] === repName) todayBranches.push(br);
+                });
+
+                let yesterdayBranches = [];
+                if(yesterdayRec && yesterdayRec.branchAssignments) {
+                    Object.entries(yesterdayRec.branchAssignments).forEach(([br, assignedRep]) => {
+                        if(assignedRep === repName) yesterdayBranches.push(br);
+                    });
+                }
+
+                const todayCount = todayBranches.length;
+                const yestCount = yesterdayBranches.length;
+
+                let yestLabel = yestCount === 0
+                    ? "لم يطلع فروع أمس"
+                    : (yestCount === 1 ? `طلع فرع واحد أمس (${yesterdayBranches[0]})` : `طلع ${yestCount} فروع أمس (${yesterdayBranches.join('، ')})`);
+
+                let todayLabel = todayCount === 0
+                    ? "غير موزع اليوم"
+                    : (todayCount === 1 ? `موزع على فرع واحد اليوم: <strong>${todayBranches[0]}</strong>` : `موزع على ${todayCount} فروع اليوم: <strong>${todayBranches.join(' + ')}</strong>`);
+
+                let badgeColor = todayCount >= 2 ? "#10b981" : (todayCount === 1 ? "#eab308" : "#9ca3af");
+
+                outputHtml += `
+                    <div style="padding: 10px 12px; border-radius: 10px; background: var(--card-bg); border-left: 4px solid ${badgeColor}; margin-bottom: 8px;">
+                        <div style="font-weight: 900; font-size: 15px; margin-bottom: 4px;">👤 ${repName}</div>
+                        <div style="font-size: 13px; margin-bottom: 3px;">📅 <strong>أمس:</strong> ${yestLabel}</div>
+                        <div style="font-size: 13px;">📍 <strong>اليوم:</strong> ${todayLabel}</div>
+                    </div>
+                `;
+            });
+
+            box.innerHTML = outputHtml;
+        }
+        window.renderDispatcherInspector = renderDispatcherInspector;
+
+        function renderReceivingCategoriesGrid() {
+            const grid = document.getElementById('receiving-categories-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+
+            receivingState.categories.forEach((cat, catIdx) => {
+                const reqCount = parseInt(cat.requiredCount) || 1;
+                const membersList = cat.members || [];
+
+                let rowsHtml = '';
+                for(let slotIdx = 0; slotIdx < reqCount; slotIdx++) {
+                    const currentVal = membersList[slotIdx] || '';
+                    let options = '<option value="">-- اختر مراجع / مستلم --</option>';
+                    receivingState.receivingTeam.forEach(m => {
+                        const label = m.hr ? `${m.name} (${m.hr})` : m.name;
+                        options += `<option value="${m.name}" ${m.name === currentVal ? 'selected' : ''}>${label}</option>`;
+                    });
+                    rowsHtml += `
+                        <div class="support-item-row">
+                            <span style="font-size: 12px; color: var(--text-muted); min-width: 24px;">#${slotIdx + 1}</span>
+                            <select onchange="updateCategorySlot(${catIdx}, ${slotIdx}, this.value)">
+                                ${options}
+                            </select>
+                        </div>
+                    `;
+                }
+
+                grid.innerHTML += `
+                    <div class="support-box">
+                        <div class="support-box-header">
+                            <div>
+                                <div style="color: #c084fc; font-size: 14px; font-weight: 800;">${cat.name}</div>
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">عدد المطلوب: ${reqCount}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <input type="number" min="1" max="20" value="${reqCount}" style="width: 62px; padding: 5px 8px; font-size: 12px;" title="تغيير العدد" onchange="updateCategoryRequiredCount(${catIdx}, this.value)">
+                                <button class="btn btn-danger" style="padding: 5px 9px; font-size: 11px; width: auto;" onclick="deleteReceivingCategory(${catIdx})" title="حذف الكاتيجوري">✕</button>
+                            </div>
+                        </div>
+                        <div class="support-items-list">${rowsHtml}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('recv-stat-cats').innerText = receivingState.categories.length;
+        }
+
+        function addCustomReceivingCategory() {
+            const nameInput = document.getElementById('new-category-name');
+            const countInput = document.getElementById('new-category-count');
+            const name = nameInput.value.trim();
+            const count = Math.max(1, parseInt(countInput.value) || 1);
+            if(!name) { alert("اكتب اسم الكاتيجوري الأول"); return; }
+
+            receivingState.categories.push({
+                id: 'cat_' + Date.now(),
+                name,
+                requiredCount: count,
+                members: []
+            });
+            nameInput.value = '';
+            countInput.value = '2';
+            saveReceivingToCloud();
+            renderReceivingCategoriesGrid();
+        }
+        window.addCustomReceivingCategory = addCustomReceivingCategory;
+
+        function updateCategoryRequiredCount(catIdx, newVal) {
+            const count = Math.max(1, parseInt(newVal) || 1);
+            receivingState.categories[catIdx].requiredCount = count;
+            saveReceivingToCloud();
+            renderReceivingCategoriesGrid();
+        }
+        window.updateCategoryRequiredCount = updateCategoryRequiredCount;
+
+        function updateCategorySlot(catIdx, slotIdx, val) {
+            if(!receivingState.categories[catIdx].members) receivingState.categories[catIdx].members = [];
+            receivingState.categories[catIdx].members[slotIdx] = val;
+            saveReceivingToCloud();
+        }
+        window.updateCategorySlot = updateCategorySlot;
+
+        function deleteReceivingCategory(catIdx) {
+            if(confirm("هل تريد حذف هذا الكاتيجوري؟")) {
+                receivingState.categories.splice(catIdx, 1);
+                saveReceivingToCloud();
+                renderReceivingCategoriesGrid();
+            }
+        }
+        window.deleteReceivingCategory = deleteReceivingCategory;
+
+        function renderReceivingBranchesTable() {
+            const tbody = document.getElementById('recv-branches-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+
+            const query = (document.getElementById('recv-branch-search')?.value || '').trim().toLowerCase();
+            const counts = getDispatchAssignmentCounts();
+
+            let assignedCount = 0;
+            let onceCount = 0;
+            let multiCount = 0;
+
+            Object.entries(counts).forEach(([rep, cnt]) => {
+                if(cnt === 1) onceCount++;
+                if(cnt >= 2) multiCount++;
+            });
+
+            receivingState.branchesList.forEach((branch, idx) => {
+                const assignedRep = receivingState.branchAssignments[branch] || '';
+                if(assignedRep && assignedRep !== '') assignedCount++;
+
+                const repCount = (assignedRep && assignedRep !== 'Without Dispatcher') ? (counts[assignedRep] || 0) : 0;
+                const isOnce = repCount === 1;
+                const isMulti = repCount >= 2;
+
+                if(query && !branch.toLowerCase().includes(query) && !assignedRep.toLowerCase().includes(query)) {
+                    return;
+                }
+
+                let selectClass = '';
+                let rowClass = '';
+                let badgeHtml = '<span style="color: var(--text-muted); font-size: 12px;">لم يوزع</span>';
+
+                if(isMulti) {
+                    selectClass = 'assigned-multi';
+                    rowClass = 'row-multi';
+                    badgeHtml = `<span style="background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">🟢 متوزع (${repCount} مرات)</span>`;
+                } else if(isOnce) {
+                    selectClass = 'assigned-once';
+                    rowClass = 'row-once';
+                    badgeHtml = `<span style="background: rgba(234,179,8,0.22); color: #eab308; border: 1px solid #eab308; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">🟡 مرة واحدة</span>`;
+                } else if(assignedRep === 'Without Dispatcher') {
+                    badgeHtml = `<span style="color: var(--text-muted); font-size: 12px;">بدون مندوب</span>`;
+                }
+
+                let optionsHtml = '<option value="">-- اختر مندوب الديسباتشنج --</option>';
+                optionsHtml += `<option value="Without Dispatcher" ${assignedRep === 'Without Dispatcher' ? 'selected' : ''}>Without Dispatcher</option>`;
+                receivingState.dispatchTeam.forEach(m => {
+                    const label = m.hr ? `${m.name} (${m.hr})` : m.name;
+                    optionsHtml += `<option value="${m.name}" ${m.name === assignedRep ? 'selected' : ''}>${label}</option>`;
+                });
+
+                tbody.innerHTML += `
+                    <tr class="${rowClass}">
+                        <td>${idx + 1}</td>
+                        <td><strong>${branch}</strong></td>
+                        <td>
+                            <select class="${selectClass}" onchange="updateReceivingBranchAssignment('${branch.replace(/'/g, "\\'")}', this.value)">
+                                ${optionsHtml}
+                            </select>
+                        </td>
+                        <td>${badgeHtml}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('recv-stat-branches').innerText = receivingState.branchesList.length;
+            document.getElementById('recv-stat-assigned').innerText = assignedCount;
+            document.getElementById('recv-stat-once').innerText = onceCount;
+            document.getElementById('recv-stat-multi').innerText = multiCount;
+        }
+
+        function updateReceivingBranchAssignment(branch, value) {
+            if(!value) {
+                delete receivingState.branchAssignments[branch];
+            } else {
+                receivingState.branchAssignments[branch] = value;
+            }
+            saveReceivingToCloud();
+            renderReceivingBranchesTable();
+            renderInspectorSelect();
+            renderDispatcherInspector();
+        }
+        window.updateReceivingBranchAssignment = updateReceivingBranchAssignment;
+
+        function addReceivingTeamMember() {
+            const role = document.getElementById('recv-team-role').value;
+            const name = document.getElementById('recv-member-name').value.trim();
+            const hr = document.getElementById('recv-member-hr').value.trim();
+            if(!name) { alert("اكتب اسم العضو الأول"); return; }
+
+            if(role === 'dispatch') {
+                receivingState.dispatchTeam.push({ name, hr });
+            } else {
+                receivingState.receivingTeam.push({ name, hr });
+            }
+
+            document.getElementById('recv-member-name').value = '';
+            document.getElementById('recv-member-hr').value = '';
+            saveReceivingToCloud();
+            renderReceivingUI();
+        }
+        window.addReceivingTeamMember = addReceivingTeamMember;
+
+        function deleteReceivingTeamMember(role, idx) {
+            if(role === 'dispatch') {
+                receivingState.dispatchTeam.splice(idx, 1);
+            } else {
+                receivingState.receivingTeam.splice(idx, 1);
+            }
+            saveReceivingToCloud();
+            renderReceivingUI();
+        }
+        window.deleteReceivingTeamMember = deleteReceivingTeamMember;
+
+        function renderReceivingTeams() {
+            const dBody = document.getElementById('recv-dispatch-team-tbody');
+            const rBody = document.getElementById('recv-receiving-team-tbody');
+            if(dBody) {
+                dBody.innerHTML = receivingState.dispatchTeam.length === 0
+                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">لا يوجد أعضاء في تيم الديسباتشنج بعد.</td></tr>'
+                    : receivingState.dispatchTeam.map((m, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${m.name}</strong></td>
+                            <td>${m.hr || '-'}</td>
+                            <td><button class="btn btn-danger" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="deleteReceivingTeamMember('dispatch', ${i})">حذف</button></td>
+                        </tr>
+                    `).join('');
+            }
+            if(rBody) {
+                rBody.innerHTML = receivingState.receivingTeam.length === 0
+                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">لا يوجد أعضاء في تيم الريسيفنج بعد.</td></tr>'
+                    : receivingState.receivingTeam.map((m, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${m.name}</strong></td>
+                            <td>${m.hr || '-'}</td>
+                            <td><button class="btn btn-danger" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="deleteReceivingTeamMember('receiving', ${i})">حذف</button></td>
+                        </tr>
+                    `).join('');
+            }
+        }
+
+        function clearCurrentReceivingPlan() {
+            if(confirm("هل تريد بدء بلان جديدة وتصفير توزيع الفروع والكاتيجوريهات لليوم؟")) {
+                receivingState.branchAssignments = {};
+                receivingState.categories.forEach(c => { c.members = []; });
+                saveReceivingToCloud();
+                renderReceivingUI();
+            }
+        }
+        window.clearCurrentReceivingPlan = clearCurrentReceivingPlan;
+
+        function saveReceivingPlanRecord() {
+            const todayIso = new Date().toISOString().split('T')[0];
+            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+            const snap = {
+                dateIso,
+                dateStr,
+                savedAt: new Date().toLocaleTimeString(),
+                branchAssignments: JSON.parse(JSON.stringify(receivingState.branchAssignments)),
+                branchesList: JSON.parse(JSON.stringify(receivingState.branchesList)),
+                categories: JSON.parse(JSON.stringify(receivingState.categories))
+            };
+
+            if(!Array.isArray(receivingState.records)) receivingState.records = [];
+            const existingIdx = receivingState.records.findIndex(r => r.dateIso === todayIso);
+            if(existingIdx >= 0) {
+                receivingState.records[existingIdx] = snap;
+            } else {
+                receivingState.records.unshift(snap);
+            }
+
+            saveReceivingToCloud();
+            renderReceivingRecords();
+            alert("تم حفظ بلان الريسيفنج والديسباتشنج بتاريخ اليوم بنجاح!");
+        }
+        window.saveReceivingPlanRecord = saveReceivingPlanRecord;
+
+        function renderReceivingRecords() {
+            const container = document.getElementById('recv-records-list');
+            if(!container) return;
+            const recs = receivingState.records || [];
+            if(recs.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">لا توجد خطط محفوظة بعد.</p>';
+                return;
+            }
+
+            container.innerHTML = recs.map((rec, idx) => `
+                <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 18px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <h4 style="color: #c084fc; font-size: 16px; margin-bottom: 4px;">📅 ${rec.dateStr} (${rec.dateIso})</h4>
+                        <p style="color: var(--text-muted); font-size: 12px;">آخر حفظ: ${rec.savedAt || ''}</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-success" style="padding: 8px 14px; font-size: 12px; width: auto;" onclick="exportReceivingExcel(${idx})">📥 تحميل شيت إكسيل</button>
+                        <button class="btn btn-danger" style="padding: 8px 14px; font-size: 12px; width: auto;" onclick="deleteReceivingRecord(${idx})">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteReceivingRecord(idx) {
+            if(confirm("هل تريد حذف هذا السجل؟")) {
+                receivingState.records.splice(idx, 1);
+                saveReceivingToCloud();
+                renderReceivingRecords();
+            }
+        }
+        window.deleteReceivingRecord = deleteReceivingRecord;
+
+        function exportReceivingExcel(recordIdx) {
+            const source = (recordIdx !== null && receivingState.records[recordIdx])
+                ? receivingState.records[recordIdx]
+                : {
+                    dateIso: new Date().toISOString().split('T')[0],
+                    branchesList: receivingState.branchesList,
+                    branchAssignments: receivingState.branchAssignments,
+                    categories: receivingState.categories
+                };
+
+            const branchRows = (source.branchesList || []).map((br, i) => ({
+                "#": i + 1,
+                "Branch": br,
+                "Dispatching Rep": (source.branchAssignments && source.branchAssignments[br]) || "Unassigned"
+            }));
+
+            const catRows = [];
+            (source.categories || []).forEach(cat => {
+                const req = parseInt(cat.requiredCount) || 1;
+                for(let s = 0; s < req; s++) {
+                    catRows.push({
+                        "Category": cat.name,
+                        "Required Count": req,
+                        "Slot #": s + 1,
+                        "Receiving Assignee": (cat.members && cat.members[s]) || "Unassigned"
+                    });
+                }
+            });
+
+            const wb = XLSX.utils.book_new();
+            const wsBranches = XLSX.utils.json_to_sheet(branchRows);
+            const wsCategories = XLSX.utils.json_to_sheet(catRows);
+            XLSX.utils.book_append_sheet(wb, wsBranches, "Dispatching Branches");
+            XLSX.utils.book_append_sheet(wb, wsCategories, "Receiving Categories");
+            XLSX.writeFile(wb, `Breadfast_Receiving_Dispatch_${source.dateIso}.xlsx`);
+        }
+        window.exportReceivingExcel = exportReceivingExcel;
+
+        /* ================= EXISTING MARKET PLAN LOGIC ================= */
         function initFirebaseRealtimeSyncForShift() {
             const dbRef = window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`);
             window.fbOnValue(dbRef, (snapshot) => {
@@ -610,7 +1355,7 @@
         }
 
         function startNewPlan() {
-            if(confirm("هل أنت متأكد من بدء بلان جديدة؟ سيتم تفريغ الفروع الحالية.")) {
+            if(confirm("هل أنت متأكد من بدء بلان جديدة؟ سيتم تفريغ الفروع الحالية ولن يتم مسح السجلات القديمة.")) {
                 let cur = shiftData[activeShiftKey];
                 cur.allocations = {};
                 cur.supportsAllocation = { snacks: [], chocolate: [], ambient: [] };
@@ -851,7 +1596,7 @@
                         <td>${idx + 1}</td>
                         <td><strong>${branch}</strong></td>
                         <td>
-                            <select class="${isConflict ? 'conflict' : ''}" onchange="updateAllocation('${branch}', this.value)">
+                            <select class="${isConflict ? 'assigned-multi' : (rep && rep !== 'Without Dispatcher' ? 'assigned-once' : '')}" onchange="updateAllocation('${branch}', this.value)">
                                 ${optionsHTML}
                             </select>
                         </td>
@@ -913,7 +1658,7 @@
             }
 
             saveShiftToCloud();
-            alert("تم حفظ بلان اليوم!");
+            alert("تم حفظ بلان اليوم مع السابورت في السجلات بنجاح ولن تضيع أبدًا!");
             renderRecords();
         }
         window.saveDailyRecord = saveDailyRecord;
@@ -996,8 +1741,8 @@
                     <tbody>${branchesHtml}</tbody>
                 </table>
                 <div class="export-supports-section" style="grid-template-columns: repeat(3, 1fr); display: grid; gap: 12px;">
-                    <div class="export-support-card"><h4>Snacks Support</h4><ul>${formatSupList(snacksList)}</ul></div>
-                    <div class="export-support-card"><h4>Chocolate Support</h4><ul>${formatSupList(chocoList)}</ul></div>
+                    <div class="export-support-card"><h4>🍿 Snacks Support</h4><ul>${formatSupList(snacksList)}</ul></div>
+                    <div class="export-support-card"><h4>🍫 Chocolate Support</h4><ul>${formatSupList(chocoList)}</ul></div>
                     <div class="export-support-card"><h4>Ambient Support OUT</h4><ul>${formatSupList(ambientList)}</ul></div>
                 </div>
             `;
@@ -1049,8 +1794,8 @@
             const tbody = document.getElementById('admin-shifts-tbody');
             if(!tbody) return;
             tbody.innerHTML = '';
-            ['morning', 'between', 'night'].forEach(key => {
-                let sh = globalShiftsMeta[key];
+            ['morning', 'between', 'night', 'receiving'].forEach(key => {
+                let sh = globalShiftsMeta[key] || { title: key, pass: "", enabled: true };
                 
                 let activeUsersObj = liveActiveUsers?.[key] || {};
                 let activeCount = Object.keys(activeUsersObj).length;
@@ -1073,11 +1818,12 @@
         function updateShiftConfig(key) {
             const newPass = document.getElementById(`admin-pass-${key}`).value.trim();
             const newEn = document.getElementById(`admin-en-${key}`).checked;
+            if(!globalShiftsMeta[key]) globalShiftsMeta[key] = { title: key };
             globalShiftsMeta[key].pass = newPass;
             globalShiftsMeta[key].enabled = newEn;
             
             window.fbSet(window.fbRef(window.fbDB, 'shifts_stable_v1_meta/'), globalShiftsMeta).then(() => {
-                alert(`Shift ${key} updated successfully!`);
+                alert(`${key} updated successfully!`);
             });
         }
         window.updateShiftConfig = updateShiftConfig;
@@ -1087,15 +1833,15 @@
             if(!container) return;
             container.innerHTML = '';
             
-            ['morning', 'between', 'night'].forEach(key => {
-                let sh = globalShiftsMeta[key];
+            ['morning', 'between', 'night', 'receiving'].forEach(key => {
+                let sh = globalShiftsMeta[key] || { title: key, pass: "", enabled: true };
                 container.innerHTML += `
                     <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <h4 style="color: var(--secondary); font-size: 16px; margin-bottom: 4px;">${sh.title} (${key})</h4>
                             <p style="color: var(--text-muted); font-size: 13px;">Status: ${sh.enabled ? 'Active' : 'Disabled'}</p>
                         </div>
-                        <span class="stock-badge">Password: ${sh.pass}</span>
+                        <span style="background: var(--select-bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 13px;">Password: <strong>${sh.pass}</strong></span>
                     </div>
                 `;
             });
