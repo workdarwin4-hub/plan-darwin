@@ -178,19 +178,19 @@
         select:focus, input:focus { border-color: var(--pink); box-shadow: 0 0 0 2px rgba(236,72,153,0.2); }
 
         select.assigned-once {
-            background: rgba(234, 179, 8, 0.22) !important;
-            border: 2px solid #eab308 !important;
-            color: var(--text) !important;
-            font-weight: 800;
+            background-color: #eab308 !important;
+            border: 2px solid #facc15 !important;
+            color: #090d16 !important;
+            font-weight: 900 !important;
         }
         select.assigned-multi {
-            background: rgba(16, 185, 129, 0.25) !important;
-            border: 2px solid #10b981 !important;
-            color: var(--text) !important;
-            font-weight: 800;
+            background-color: #10b981 !important;
+            border: 2px solid #34d399 !important;
+            color: #090d16 !important;
+            font-weight: 900 !important;
         }
-        tr.row-once { background: rgba(234, 179, 8, 0.08); }
-        tr.row-multi { background: rgba(16, 185, 129, 0.09); }
+        tr.row-once { background-color: rgba(234, 179, 8, 0.22) !important; }
+        tr.row-multi { background-color: rgba(16, 185, 129, 0.24) !important; }
 
         .truck-pill {
             display: inline-block;
@@ -200,15 +200,20 @@
             font-weight: 800;
             letter-spacing: 0.3px;
         }
-        .truck-jumbo {
-            background: rgba(124, 58, 237, 0.2);
+        .truck-Jumbo {
+            background: rgba(124, 58, 237, 0.22);
             color: #c4b5fd;
-            border: 1px solid rgba(167, 139, 250, 0.45);
+            border: 1px solid rgba(167, 139, 250, 0.5);
         }
-        .truck-incar {
-            background: rgba(59, 130, 246, 0.2);
+        .truck-Normal {
+            background: rgba(59, 130, 246, 0.22);
             color: #93c5fd;
-            border: 1px solid rgba(96, 165, 250, 0.45);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+        .truck-Nkr {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fcd34d;
+            border: 1px solid rgba(251, 191, 36, 0.5);
         }
 
         .db-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
@@ -216,9 +221,9 @@
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
 
-        #export-area { 
+        #export-area, #bf-dispatch-export-area, #bf-receiving-export-area { 
             background: #ffffff; color: #111827; padding: 32px; border-radius: 16px; font-family: 'Cairo', sans-serif;
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); width: 800px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); width: 860px;
         }
         .export-header { text-align: center; margin-bottom: 24px; border-bottom: 3px solid #f3f4f6; padding-bottom: 16px; }
         .export-header h2 { font-size: 26px; color: #1e293b; font-weight: 900; margin-bottom: 4px; }
@@ -298,7 +303,7 @@
         </div>
     </div>
 
-    <!-- MASTER ADMIN DASHBOARD ( darwin101 ) -->
+    <!-- MASTER ADMIN DASHBOARD -->
     <div id="admin-container">
         <header>
             <div class="logo-area">
@@ -331,7 +336,7 @@
         </main>
     </div>
 
-    <!-- BREADFAST RECEIVING & DISPATCHING SYSTEM ( zee101 ) -->
+    <!-- BREADFAST RECEIVING & DISPATCHING SYSTEM -->
     <div id="receiving-container">
         <header>
             <div class="logo-area">
@@ -367,7 +372,9 @@
                     <div class="stat-card">
                         <h4>Once (Yellow) / Multi (Green)</h4>
                         <div class="val" style="font-size: 18px;">
-                            <span id="recv-stat-once" style="color: #eab308;">0</span> / <span id="recv-stat-multi" style="color: #10b981;">0</span>
+                            <span id="recv-stat-once" style="background: #eab308; color: #090d16; padding: 2px 10px; border-radius: 6px;">0</span>
+                            /
+                            <span id="recv-stat-multi" style="background: #10b981; color: #090d16; padding: 2px 10px; border-radius: 6px;">0</span>
                         </div>
                     </div>
                 </div>
@@ -396,6 +403,7 @@
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                         <button class="btn btn-warning" style="width: auto;" onclick="clearDispatchPlan()">New Dispatch Plan</button>
                         <button class="btn btn-success" style="width: auto;" onclick="saveDispatchRecord()">Save Plan</button>
+                        <button class="btn btn-pink" style="width: auto;" onclick="exportDispatchImage()">Export Image</button>
                         <button class="btn btn-purple" style="width: auto;" onclick="exportDispatchExcel(null)">Export Dispatch Excel</button>
                     </div>
                 </div>
@@ -414,6 +422,27 @@
                         </thead>
                         <tbody id="recv-branches-tbody"></tbody>
                     </table>
+                </div>
+
+                <!-- Hidden Dispatch Export Area -->
+                <div style="position: absolute; left: -9999px; top: -9999px;">
+                    <div id="bf-dispatch-export-area">
+                        <div class="export-header">
+                            <h2>Breadfast Dispatching Plan</h2>
+                            <p id="bf-dispatch-export-date">Date: ---</p>
+                        </div>
+                        <table class="export-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 45px;">#</th>
+                                    <th>Branch Name</th>
+                                    <th>Truck Type</th>
+                                    <th>Dispatcher</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bf-dispatch-export-tbody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -439,6 +468,7 @@
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                         <button class="btn btn-warning" style="width: auto;" onclick="clearReceivingPlan()">Clear Receiving</button>
                         <button class="btn btn-success" style="width: auto;" onclick="saveReceivingOnlyRecord()">Save Plan</button>
+                        <button class="btn btn-pink" style="width: auto;" onclick="exportReceivingImage()">Export Image</button>
                         <button class="btn btn-purple" style="width: auto;" onclick="exportReceivingOnlyExcel(null)">Export Receiving Excel</button>
                     </div>
                 </div>
@@ -452,6 +482,27 @@
                 </div>
 
                 <div id="receiving-categories-grid" class="supports-grid"></div>
+
+                <!-- Hidden Receiving Export Area -->
+                <div style="position: absolute; left: -9999px; top: -9999px;">
+                    <div id="bf-receiving-export-area">
+                        <div class="export-header">
+                            <h2>Breadfast Receiving Categories Plan</h2>
+                            <p id="bf-receiving-export-date">Date: ---</p>
+                        </div>
+                        <table class="export-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 45px;">#</th>
+                                    <th>Category</th>
+                                    <th>Slot #</th>
+                                    <th>Reviewer</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bf-receiving-export-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <!-- TAB 3: BRANCHES ADD / DELETE / CUSTOM ORDER -->
@@ -467,7 +518,8 @@
                             <label>Truck Type</label>
                             <select id="recv-new-branch-truck">
                                 <option value="Jumbo">Jumbo</option>
-                                <option value="In Car">In Car</option>
+                                <option value="Normal">Normal</option>
+                                <option value="Nkr">Nkr</option>
                             </select>
                         </div>
                         <button class="btn btn-purple" onclick="addRecvCustomBranch()">Add Branch</button>
@@ -580,8 +632,12 @@
                         <div class="val" id="stat-covered" style="color: var(--accent);">0</div>
                     </div>
                     <div class="stat-card">
-                        <h4>Conflicts / Duplicates</h4>
-                        <div class="val" id="stat-conflicts">0</div>
+                        <h4>Once (Yellow) / Multi (Green)</h4>
+                        <div class="val" style="font-size: 18px;">
+                            <span id="stat-once" style="background: #eab308; color: #090d16; padding: 2px 10px; border-radius: 6px;">0</span>
+                            /
+                            <span id="stat-multi" style="background: #10b981; color: #090d16; padding: 2px 10px; border-radius: 6px;">0</span>
+                        </div>
                     </div>
                 </div>
 
@@ -738,67 +794,67 @@
         };
 
         const SCHEDULE_BRANCHES_WITH_TRUCKS = [
-            { name: "Maadi FP #1", truck: "In Car" },
-            { name: "Heliopolis FP #1", truck: "In Car" },
-            { name: "Nasr City FP #4", truck: "In Car" },
+            { name: "Maadi FP #1", truck: "Normal" },
+            { name: "Heliopolis FP #1", truck: "Nkr" },
+            { name: "Nasr City FP #4", truck: "Nkr" },
             { name: "Haram FP #1", truck: "Jumbo" },
             { name: "Manial FP #1", truck: "Jumbo" },
             { name: "Maadi FP #4", truck: "Jumbo" },
-            { name: "Ein Shams FP #1", truck: "In Car" },
-            { name: "Maadi FP #2", truck: "In Car" },
-            { name: "Nasr City FP #5", truck: "In Car" },
+            { name: "Ein Shams FP #1", truck: "Normal" },
+            { name: "Maadi FP #2", truck: "Normal" },
+            { name: "Nasr City FP #5", truck: "Nkr" },
             { name: "Nozha FP #1", truck: "Jumbo" },
             { name: "Sheraton FP #1", truck: "Jumbo" },
             { name: "Sheikh Zayed FP #3", truck: "Jumbo" },
             { name: "6th of October FP #3", truck: "Jumbo" },
-            { name: "Heliopolis FP #2", truck: "In Car" },
+            { name: "Heliopolis FP #2", truck: "Nkr" },
             { name: "Madinaty FP #1", truck: "Jumbo" },
             { name: "Sheikh Zayed City FP #1", truck: "Jumbo" },
             { name: "6th of October FP #2", truck: "Jumbo" },
-            { name: "Maadi FP #3", truck: "In Car" },
-            { name: "Heliopolis FP #3", truck: "In Car" },
+            { name: "Maadi FP #3", truck: "Normal" },
+            { name: "Heliopolis FP #3", truck: "Jumbo" },
             { name: "Helwan FP #1", truck: "Jumbo" },
-            { name: "Maadi FP #5", truck: "In Car" },
-            { name: "Garden City FP #1", truck: "In Car" },
+            { name: "Maadi FP #5", truck: "Nkr" },
+            { name: "Garden City FP #1", truck: "Nkr" },
             { name: "Alexandria FP #1", truck: "Jumbo" },
             { name: "Alexandria FP #2", truck: "Jumbo" },
             { name: "Alexandria FP #3", truck: "Jumbo" },
             { name: "Mansoura FP #1", truck: "Jumbo" },
             { name: "Mansoura FP #2", truck: "Jumbo" },
-            { name: "Port Said FP #1", truck: "In Car" },
+            { name: "Port Said FP #1", truck: "Normal" },
             { name: "Sheikh Zayed City FP #4", truck: "Jumbo" },
             { name: "6th of October FP #6", truck: "Jumbo" },
-            { name: "Obour FP #2", truck: "In Car" },
-            { name: "Nasr City FP #2", truck: "In Car" },
+            { name: "Obour FP #2", truck: "Nkr" },
+            { name: "Nasr City FP #2", truck: "Nkr" },
             { name: "New Cairo FP #4", truck: "Jumbo" },
             { name: "Mokattam FP #2", truck: "Jumbo" },
             { name: "Sahel FP #1 - Sidi Abdelrahman", truck: "Jumbo" },
             { name: "Sahel FP #2 - Marassi", truck: "Jumbo" },
-            { name: "Shobra FP #1", truck: "In Car" },
-            { name: "El Zaher FP #1", truck: "In Car" },
+            { name: "Shobra FP #1", truck: "Nkr" },
+            { name: "El Zaher FP #1", truck: "Normal" },
             { name: "Hadayek El Ahram FP #1", truck: "Jumbo" },
             { name: "Nasr City FP #1", truck: "Jumbo" },
             { name: "Agouza FP #1", truck: "Jumbo" },
             { name: "New Cairo FP #5", truck: "Jumbo" },
-            { name: "Maadi FP #6", truck: "In Car" },
+            { name: "Maadi FP #6", truck: "Normal" },
             { name: "New Cairo FP #3", truck: "Jumbo" },
-            { name: "Shorouk FP #2", truck: "In Car" },
-            { name: "Heliopolis FP #5", truck: "In Car" },
+            { name: "Shorouk FP #2", truck: "Nkr" },
+            { name: "Heliopolis FP #5", truck: "Jumbo" },
             { name: "Heliopolis FP #4", truck: "Jumbo" },
             { name: "Al Rehab FP #1", truck: "Jumbo" },
             { name: "New Cairo FP #2", truck: "Jumbo" },
-            { name: "New Cairo FP #6", truck: "In Car" },
+            { name: "New Cairo FP #6", truck: "Normal" },
             { name: "Nasr City FP #3", truck: "Jumbo" },
-            { name: "New Cairo FP #1", truck: "In Car" },
+            { name: "New Cairo FP #1", truck: "Normal" },
             { name: "Shorouk FP #3", truck: "Jumbo" },
-            { name: "Shorouk FP #1", truck: "In Car" },
+            { name: "Shorouk FP #1", truck: "Nkr" },
             { name: "Madinaty FP #2", truck: "Jumbo" },
             { name: "Al Rehab FP #2", truck: "Jumbo" },
             { name: "Mokattam FP #1", truck: "Jumbo" },
             { name: "6th of October FP #5", truck: "Jumbo" },
             { name: "6th of October FP #1", truck: "Jumbo" },
-            { name: "New Cairo FP #7", truck: "In Car" },
-            { name: "Nasr City FP #7", truck: "In Car" },
+            { name: "New Cairo FP #7", truck: "Normal" },
+            { name: "Nasr City FP #7", truck: "Normal" },
             { name: "Dokki FP #1", truck: "Jumbo" }
         ];
 
@@ -837,6 +893,15 @@
         let isRecvLocalAction = false;
         let liveActiveUsers = {};
 
+        function normalizeTruckType(t) {
+            if(!t) return "Jumbo";
+            const low = String(t).toLowerCase();
+            if(low.includes("normal")) return "Normal";
+            if(low.includes("nkr")) return "Nkr";
+            if(low.includes("jumbo")) return "Jumbo";
+            return "Jumbo";
+        }
+
         function getFixedTruckType(branchName) {
             const found = SCHEDULE_BRANCHES_WITH_TRUCKS.find(b => b.name === branchName);
             return found ? found.truck : null;
@@ -853,7 +918,7 @@
                 const fixed = getFixedTruckType(item.name);
                 return {
                     name: item.name,
-                    truck: fixed || item.truck || "Jumbo"
+                    truck: fixed || normalizeTruckType(item.truck)
                 };
             });
         }
@@ -976,7 +1041,7 @@
         window.switchRecvTab = switchRecvTab;
 
         function initReceivingRealtimeSync() {
-            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v2/');
+            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v3/');
             window.fbOnValue(recvRef, (snapshot) => {
                 if(isRecvLocalAction) return;
                 const data = snapshot.val();
@@ -996,7 +1061,7 @@
 
         function saveReceivingToCloud() {
             isRecvLocalAction = true;
-            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v2/'), receivingState).then(() => {
+            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v3/'), receivingState).then(() => {
                 setTimeout(() => { isRecvLocalAction = false; }, 350);
             });
         }
@@ -1015,7 +1080,7 @@
             const input = document.getElementById('recv-new-branch-input');
             const truckSelect = document.getElementById('recv-new-branch-truck');
             const name = input.value.trim();
-            const truck = truckSelect ? truckSelect.value : "Jumbo";
+            const truck = truckSelect ? normalizeTruckType(truckSelect.value) : "Jumbo";
             if(!name) return;
             receivingState.branchesList.push({ name, truck });
             input.value = '';
@@ -1065,10 +1130,8 @@
             const tbody = document.getElementById('recv-branches-order-tbody');
             if(!tbody) return;
             tbody.innerHTML = receivingState.branchesList.map((entry, i) => {
-                const isJumbo = entry.truck === "Jumbo";
-                const pill = isJumbo
-                    ? `<span class="truck-pill truck-jumbo">Jumbo</span>`
-                    : `<span class="truck-pill truck-incar">In Car</span>`;
+                const truck = normalizeTruckType(entry.truck);
+                const pill = `<span class="truck-pill truck-${truck}">${truck}</span>`;
                 return `
                     <tr>
                         <td>${i + 1}</td>
@@ -1147,7 +1210,7 @@
                 let todayBranches = [];
                 receivingState.branchesList.forEach(entry => {
                     if(receivingState.branchAssignments[entry.name] === repName) {
-                        todayBranches.push(`${entry.name} (${entry.truck})`);
+                        todayBranches.push(`${entry.name} (${normalizeTruckType(entry.truck)})`);
                     }
                 });
 
@@ -1206,7 +1269,7 @@
 
             receivingState.branchesList.forEach((entry, idx) => {
                 const branch = entry.name;
-                const truck = entry.truck;
+                const truck = normalizeTruckType(entry.truck);
                 const assignedRep = receivingState.branchAssignments[branch] || '';
                 if(assignedRep && assignedRep !== '') assignedCount++;
 
@@ -1225,18 +1288,16 @@
                 if(isMulti) {
                     selectClass = 'assigned-multi';
                     rowClass = 'row-multi';
-                    badgeHtml = `<span style="background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">Assigned (${repCount}x)</span>`;
+                    badgeHtml = `<span style="background: #10b981; color: #090d16; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 900;">Multi (${repCount}x)</span>`;
                 } else if(isOnce) {
                     selectClass = 'assigned-once';
                     rowClass = 'row-once';
-                    badgeHtml = `<span style="background: rgba(234,179,8,0.22); color: #eab308; border: 1px solid #eab308; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">Once (1x)</span>`;
+                    badgeHtml = `<span style="background: #eab308; color: #090d16; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 900;">Once (1x)</span>`;
                 } else if(assignedRep === 'Without Dispatcher') {
                     badgeHtml = `<span style="color: var(--text-muted); font-size: 12px;">Without Dispatcher</span>`;
                 }
 
-                const truckBadge = truck === "Jumbo"
-                    ? `<span class="truck-pill truck-jumbo">Jumbo</span>`
-                    : `<span class="truck-pill truck-incar">In Car</span>`;
+                const truckBadge = `<span class="truck-pill truck-${truck}">${truck}</span>`;
 
                 let optionsHtml = '<option value="">-- Select Dispatcher --</option>';
                 optionsHtml += `<option value="Without Dispatcher" ${assignedRep === 'Without Dispatcher' ? 'selected' : ''}>Without Dispatcher</option>`;
@@ -1553,7 +1614,7 @@
             const rows = list.map((entry, i) => ({
                 "#": i + 1,
                 "Branch": entry.name,
-                "Truck Type": entry.truck,
+                "Truck Type": normalizeTruckType(entry.truck),
                 "Dispatcher": (source.branchAssignments && source.branchAssignments[entry.name]) || "Unassigned"
             }));
 
@@ -1591,6 +1652,50 @@
             XLSX.writeFile(wb, `Breadfast_Receiving_${source.dateIso}.xlsx`);
         }
         window.exportReceivingOnlyExcel = exportReceivingOnlyExcel;
+
+        function exportDispatchImage() {
+            const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('bf-dispatch-export-date').innerText = "Date: " + todayStr;
+            const tbody = document.getElementById('bf-dispatch-export-tbody');
+            tbody.innerHTML = receivingState.branchesList.map((entry, i) => {
+                const rep = receivingState.branchAssignments[entry.name] || "Unassigned";
+                return `<tr><td>${i + 1}</td><td>${entry.name}</td><td>${normalizeTruckType(entry.truck)}</td><td>${rep}</td></tr>`;
+            }).join('');
+
+            const area = document.getElementById('bf-dispatch-export-area');
+            html2canvas(area, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Breadfast_Dispatching_${new Date().toISOString().split('T')[0]}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+        window.exportDispatchImage = exportDispatchImage;
+
+        function exportReceivingImage() {
+            const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('bf-receiving-export-date').innerText = "Date: " + todayStr;
+            const tbody = document.getElementById('bf-receiving-export-tbody');
+            let rowsHtml = '';
+            let counter = 1;
+            receivingState.categories.forEach(cat => {
+                const req = parseInt(cat.requiredCount) || 1;
+                for(let s = 0; s < req; s++) {
+                    const reviewer = (cat.members && cat.members[s]) || "Unassigned";
+                    rowsHtml += `<tr><td>${counter++}</td><td>${cat.name}</td><td>#${s + 1}</td><td>${reviewer}</td></tr>`;
+                }
+            });
+            tbody.innerHTML = rowsHtml;
+
+            const area = document.getElementById('bf-receiving-export-area');
+            html2canvas(area, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Breadfast_Receiving_${new Date().toISOString().split('T')[0]}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+        window.exportReceivingImage = exportReceivingImage;
 
         function initFirebaseRealtimeSyncForShift() {
             const dbRef = window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`);
@@ -1844,7 +1949,8 @@
                 tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">October 8</td></tr>';
                 document.getElementById('stat-total').innerText = 0;
                 document.getElementById('stat-covered').innerText = 0;
-                document.getElementById('stat-conflicts').innerText = 0;
+                document.getElementById('stat-once').innerText = 0;
+                document.getElementById('stat-multi').innerText = 0;
                 return;
             }
 
@@ -1857,14 +1963,21 @@
             });
 
             let coveredCount = 0;
-            let conflictCount = 0;
+            let onceCount = 0;
+            let multiCount = 0;
+
+            Object.values(repCounts).forEach(cnt => {
+                if(cnt === 1) onceCount++;
+                if(cnt >= 2) multiCount++;
+            });
 
             cur.branchesList.forEach((branch, idx) => {
                 const rep = cur.allocations[branch] || '';
                 if(rep && rep !== "") coveredCount++;
 
-                const isConflict = rep && rep !== "" && rep !== "Without Dispatcher" && repCounts[rep] > 1;
-                if(isConflict) conflictCount++;
+                const repCount = (rep && rep !== "" && rep !== "Without Dispatcher") ? (repCounts[rep] || 0) : 0;
+                const isOnce = repCount === 1;
+                const isMulti = repCount >= 2;
 
                 let optionsHTML = '<option value="">-- Select Dispatcher --</option>';
                 optionsHTML += '<option value="Without Dispatcher" ' + (rep === "Without Dispatcher" ? 'selected' : '') + '>Without Dispatcher</option>';
@@ -1876,12 +1989,15 @@
                     });
                 }
 
+                const rowClass = isMulti ? 'branch-row row-multi' : (isOnce ? 'branch-row row-once' : 'branch-row');
+                const selectClass = isMulti ? 'assigned-multi' : (isOnce ? 'assigned-once' : '');
+
                 tbody.innerHTML += `
-                    <tr class="branch-row" data-branch="${branch}" data-rep="${rep}">
+                    <tr class="${rowClass}" data-branch="${branch}" data-rep="${rep}">
                         <td>${idx + 1}</td>
                         <td><strong>${branch}</strong></td>
                         <td>
-                            <select class="${isConflict ? 'assigned-multi' : (rep && rep !== 'Without Dispatcher' ? 'assigned-once' : '')}" onchange="updateAllocation('${branch}', this.value)">
+                            <select class="${selectClass}" onchange="updateAllocation('${branch.replace(/'/g, "\\'")}', this.value)">
                                 ${optionsHTML}
                             </select>
                         </td>
@@ -1891,7 +2007,8 @@
 
             document.getElementById('stat-total').innerText = cur.branchesList.length;
             document.getElementById('stat-covered').innerText = coveredCount;
-            document.getElementById('stat-conflicts').innerText = conflictCount;
+            document.getElementById('stat-once').innerText = onceCount;
+            document.getElementById('stat-multi').innerText = multiCount;
         }
         window.renderBranches = renderBranches;
 
@@ -1966,7 +2083,7 @@
                 container.innerHTML += `
                     <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 20px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                         <div>
-                            <h4 style="color: var(--pink); font-size: 16px; margin-bottom: 4px;">${rec.dateStr}</h4>
+                            <h4 style="color: var(--pink); font-size: 16px; margin-bottom: 4px;">${rec.dateStr} (${rec.dateIso || ''})</h4>
                             <p style="color: var(--text-muted); font-size: 13px;">${rec.savedAt || ''}</p>
                         </div>
                         <div style="display: flex; gap: 10px;">
