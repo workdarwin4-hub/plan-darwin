@@ -253,8 +253,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px;">
                 <h3 id="modal-title" style="font-size: 20px; font-weight: 900;">Record Snapshot</h3>
                 <div style="display: flex; gap: 10px;">
-                    <button id="modal-download-btn" class="btn btn-success" style="padding: 4px 12px; font-size: 12px; width: auto;">📥 Download Excel</button>
-                    <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px; width: auto;" onclick="closeModalForce()">Close ✕</button>
+                    <button id="modal-download-btn" class="btn btn-success" style="padding: 4px 12px; font-size: 12px; width: auto;">Download Excel</button>
+                    <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px; width: auto;" onclick="closeModalForce()">Close</button>
                 </div>
             </div>
             <div id="modal-body-content"></div>
@@ -265,8 +265,8 @@
     <div id="report-modal-overlay" onclick="closeReportModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px;">
-                <h3 style="font-size: 18px; font-weight: 900; color: var(--pink);">📊 Export Detailed Daily Excel Report</h3>
-                <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px; width: auto;" onclick="closeReportModalForce()">Close ✕</button>
+                <h3 style="font-size: 18px; font-weight: 900; color: var(--pink);">Export Detailed Daily Excel Report</h3>
+                <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px; width: auto;" onclick="closeReportModalForce()">Close</button>
             </div>
             <div class="form-group">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -275,7 +275,7 @@
                 </div>
                 <div id="report-checkboxes-container" class="checkbox-container"></div>
             </div>
-            <button class="btn btn-success" style="margin-top: 16px;" onclick="generateMonthlyExcelReport()">📥 Download Detailed Excel (.xlsx)</button>
+            <button class="btn btn-success" style="margin-top: 16px;" onclick="generateMonthlyExcelReport()">Download Detailed Excel (.xlsx)</button>
         </div>
     </div>
 
@@ -291,7 +291,7 @@
             </div>
         </header>
         <main>
-            <div class="section-title">⚙️ Shift & Receiving Passwords Control</div>
+            <div class="section-title">Shift & Receiving Passwords Control</div>
             <div class="table-responsive" style="margin-bottom: 32px;">
                 <table>
                     <thead>
@@ -307,7 +307,7 @@
                 </table>
             </div>
 
-            <div class="section-title">📂 Global Access Overview</div>
+            <div class="section-title">Global Access Overview</div>
             <div id="admin-records-container" style="display: flex; flex-direction: column; gap: 16px;"></div>
         </main>
     </div>
@@ -323,11 +323,12 @@
                 <span style="font-size: 12px; background: rgba(126,34,206,0.18); color: #c084fc; border: 1px solid rgba(192,132,252,0.35); padding: 3px 10px; border-radius: 6px; font-weight: 800;">Receiving & Dispatching</span>
             </div>
             <div class="nav-tabs">
-                <button class="tab-btn bf-tab active" onclick="switchRecvTab('dispatch', this)">🚚 Dispatching</button>
-                <button class="tab-btn bf-tab" onclick="switchRecvTab('receiving', this)">📦 Receiving</button>
-                <button class="tab-btn bf-tab" onclick="switchRecvTab('teams', this)">👥 Teams</button>
-                <button class="tab-btn bf-tab" onclick="switchRecvTab('records', this)">🗂️ Saved Records</button>
-                <button class="tab-btn" onclick="toggleTheme()" style="background: var(--border); color: var(--text); border: none;">💡 Theme</button>
+                <button class="tab-btn bf-tab active" onclick="switchRecvTab('dispatch', this)">Dispatching</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('receiving', this)">Receiving</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('branches', this)">Branches Order</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('teams', this)">Teams</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('records', this)">Saved Records</button>
+                <button class="tab-btn" onclick="toggleTheme()" style="background: var(--border); color: var(--text); border: none;">Theme</button>
                 <button class="tab-btn btn-danger" style="color: white;" onclick="location.reload()">Logout</button>
             </div>
         </header>
@@ -352,19 +353,18 @@
                     </div>
                 </div>
 
-                <!-- Dispatcher Inspector (Yesterday vs Today + Locations) -->
+                <!-- Dispatcher Inspector -->
                 <div class="inspector-card">
-                    <div class="section-title purple" style="margin-bottom: 6px;">🔎 Dispatcher Inspector: Yesterday vs Today & Assigned Branches</div>
-                    <p style="color: var(--text-muted); font-size: 13px;">Search or select a dispatcher to check how many branches they ran yesterday (1 vs 2+ branches), yesterday vs today comparison, and where they are assigned today.</p>
+                    <div class="section-title purple" style="margin-bottom: 6px;">Dispatcher Inspector: Yesterday vs Today & Assigned Branches</div>
                     <div class="inspector-grid">
                         <div style="display: flex; flex-direction: column; gap: 10px;">
-                            <input type="text" id="inspector-search-input" placeholder="Type dispatcher name to inspect..." oninput="renderDispatcherInspector()">
+                            <input type="text" id="inspector-search-input" placeholder="Ziad Darwin" oninput="renderDispatcherInspector()">
                             <select id="inspector-select" onchange="document.getElementById('inspector-search-input').value = this.value; renderDispatcherInspector();">
-                                <option value="">-- Or select a dispatcher --</option>
+                                <option value="">-- Select Dispatcher --</option>
                             </select>
                         </div>
                         <div id="inspector-result" class="inspector-result-box">
-                            <span style="color: var(--text-muted); font-size: 13px;">Select or type a dispatcher name to view yesterday and today assignment details.</span>
+                            <span style="color: var(--text-muted); font-size: 13px;">Ziad Darwin</span>
                         </div>
                     </div>
                 </div>
@@ -372,17 +372,16 @@
                 <!-- Dispatching Toolbar -->
                 <div class="toolbar">
                     <div class="search-box">
-                        <span>🔍</span>
-                        <input type="text" id="recv-branch-search" placeholder="Search branch or dispatcher..." oninput="renderReceivingBranchesTable()">
+                        <input type="text" id="recv-branch-search" placeholder="Ziad Darwin..." oninput="renderReceivingBranchesTable()">
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button class="btn btn-warning" style="width: auto;" onclick="clearDispatchPlan()">🔄 New Dispatch Plan</button>
-                        <button class="btn btn-success" style="width: auto;" onclick="saveDispatchRecord()">💾 Save Dispatch Plan</button>
-                        <button class="btn btn-purple" style="width: auto;" onclick="exportDispatchExcel(null)">📥 Export Dispatch Excel</button>
+                        <button class="btn btn-warning" style="width: auto;" onclick="clearDispatchPlan()">New Dispatch Plan</button>
+                        <button class="btn btn-success" style="width: auto;" onclick="saveDispatchRecord()">Save Plan</button>
+                        <button class="btn btn-purple" style="width: auto;" onclick="exportDispatchExcel(null)">Export Dispatch Excel</button>
                     </div>
                 </div>
 
-                <div class="section-title">📍 All 3 Shifts Branches</div>
+                <div class="section-title">All 3 Shifts Branches</div>
                 <div class="table-responsive">
                     <table>
                         <thead>
@@ -416,18 +415,18 @@
                 </div>
 
                 <div class="toolbar">
-                    <div class="section-title purple" style="margin: 0;">📦 Receiving Categories (Review Shifts by Required Count)</div>
+                    <div class="section-title purple" style="margin: 0;">Receiving Categories</div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button class="btn btn-warning" style="width: auto;" onclick="clearReceivingPlan()">🔄 Clear Receiving</button>
-                        <button class="btn btn-success" style="width: auto;" onclick="saveReceivingOnlyRecord()">💾 Save Receiving Plan</button>
-                        <button class="btn btn-purple" style="width: auto;" onclick="exportReceivingOnlyExcel(null)">📥 Export Receiving Excel</button>
+                        <button class="btn btn-warning" style="width: auto;" onclick="clearReceivingPlan()">Clear Receiving</button>
+                        <button class="btn btn-success" style="width: auto;" onclick="saveReceivingOnlyRecord()">Save Plan</button>
+                        <button class="btn btn-purple" style="width: auto;" onclick="exportReceivingOnlyExcel(null)">Export Receiving Excel</button>
                     </div>
                 </div>
 
                 <div class="inspector-card" style="margin-bottom: 20px;">
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
                         <input type="text" id="new-category-name" placeholder="New category name..." style="flex: 1; min-width: 220px;">
-                        <input type="number" id="new-category-count" min="1" max="30" value="2" style="width: 110px;" title="Required reviewers count">
+                        <input type="number" id="new-category-count" min="1" max="30" value="2" style="width: 110px;">
                         <button class="btn btn-purple" style="width: auto; padding: 10px 18px;" onclick="addCustomReceivingCategory()">+ Add Category</button>
                     </div>
                 </div>
@@ -435,7 +434,34 @@
                 <div id="receiving-categories-grid" class="supports-grid"></div>
             </div>
 
-            <!-- TAB 3: TEAMS (DISPATCHING TEAM & RECEIVING TEAM) -->
+            <!-- TAB 3: BRANCHES ADD / DELETE / CUSTOM ORDER -->
+            <div id="recv-tab-branches" class="recv-tab-content">
+                <div class="db-grid">
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 16px; font-size: 18px; color: #c084fc;">Add Branch</h3>
+                        <div class="form-group">
+                            <label>Branch Name</label>
+                            <input type="text" id="recv-new-branch-input" placeholder="October 8">
+                        </div>
+                        <button class="btn btn-purple" onclick="addRecvCustomBranch()">Add Branch</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">#</th>
+                                    <th>Branch Name</th>
+                                    <th style="width: 190px;">Order / Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recv-branches-order-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: TEAMS (DISPATCHING TEAM & RECEIVING TEAM) -->
             <div id="recv-tab-teams" class="recv-tab-content">
                 <div class="db-grid">
                     <div class="form-card">
@@ -443,17 +469,17 @@
                         <div class="form-group">
                             <label>Team Role</label>
                             <select id="recv-team-role">
-                                <option value="dispatch">Dispatching Team (Branch Dispatchers)</option>
-                                <option value="receiving">Receiving Team (Shift Reviewers)</option>
+                                <option value="dispatch">Dispatching Team</option>
+                                <option value="receiving">Receiving Team</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label>Full Name</label>
-                            <input type="text" id="recv-member-name" placeholder="e.g. ziad darwin">
+                            <input type="text" id="recv-member-name" placeholder="Ziad Darwin">
                         </div>
                         <div class="form-group">
-                            <label>HR ID (Optional)</label>
-                            <input type="text" id="recv-member-hr" placeholder="e.g. 94531">
+                            <label>HR ID</label>
+                            <input type="text" id="recv-member-hr" placeholder="94531">
                         </div>
                         <button class="btn btn-purple" onclick="addReceivingTeamMember()">Add Member</button>
                     </div>
@@ -463,7 +489,7 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th colspan="4" style="color: var(--pink);">🚚 Dispatching Team</th>
+                                        <th colspan="4" style="color: var(--pink);">Dispatching Team</th>
                                     </tr>
                                     <tr><th>#</th><th>Name</th><th>HR ID</th><th>Action</th></tr>
                                 </thead>
@@ -475,7 +501,7 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th colspan="4" style="color: #c084fc;">📦 Receiving Team</th>
+                                        <th colspan="4" style="color: #c084fc;">Receiving Team</th>
                                     </tr>
                                     <tr><th>#</th><th>Name</th><th>HR ID</th><th>Action</th></tr>
                                 </thead>
@@ -486,12 +512,12 @@
                 </div>
             </div>
 
-            <!-- TAB 4: SAVED RECORDS (SEPARATED DISPATCH & RECEIVING RECORDS) -->
+            <!-- TAB 5: SAVED RECORDS -->
             <div id="recv-tab-records" class="recv-tab-content">
-                <div class="section-title">🚚 Saved Dispatching Records</div>
+                <div class="section-title">Saved Dispatching Records</div>
                 <div id="dispatch-records-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px;"></div>
 
-                <div class="section-title purple">📦 Saved Receiving Records</div>
+                <div class="section-title purple">Saved Receiving Records</div>
                 <div id="receiving-records-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
             </div>
         </main>
@@ -509,7 +535,7 @@
                 <button class="tab-btn" onclick="switchTab('database', this)">Team</button>
                 <button class="tab-btn" onclick="switchTab('branches', this)">Branches</button>
                 <button class="tab-btn" onclick="switchTab('records', this)">Records</button>
-                <button class="tab-btn" onclick="toggleTheme()" style="background: var(--border); color: var(--text); border: none;">💡 Theme</button>
+                <button class="tab-btn" onclick="toggleTheme()" style="background: var(--border); color: var(--text); border: none;">Theme</button>
                 <button class="tab-btn btn-danger" style="color: white;" onclick="location.reload()">Logout</button>
             </div>
         </header>
@@ -533,13 +559,12 @@
 
                 <div class="toolbar">
                     <div class="search-box">
-                        <span>🔍</span>
-                        <input type="text" id="search-input" placeholder="Search by branch or dispatcher..." oninput="filterBranches()">
+                        <input type="text" id="search-input" placeholder="Ziad Darwin..." oninput="filterBranches()">
                     </div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        <button class="btn btn-warning" onclick="startNewPlan()">🔄 بدء بلان جديدة</button>
-                        <button class="btn btn-success" onclick="saveDailyRecord()">💾 Save Today's Plan</button>
-                        <button class="btn btn-pink" onclick="exportImage()">📸 Export as Image</button>
+                        <button class="btn btn-warning" onclick="startNewPlan()">New Plan</button>
+                        <button class="btn btn-success" onclick="saveDailyRecord()">Save Plan</button>
+                        <button class="btn btn-pink" onclick="exportImage()">Export Image</button>
                     </div>
                 </div>
 
@@ -572,7 +597,7 @@
                     </div>
                 </div>
 
-                <div class="section-title">📍 Branch Dispatcher Allocation</div>
+                <div class="section-title">Branch Dispatcher Allocation</div>
                 <div class="table-responsive">
                     <table>
                         <thead>
@@ -592,7 +617,7 @@
                             <h2 id="export-title-header">Market Plan - Schedule</h2>
                             <p id="export-date-str">Date: ---</p>
                         </div>
-                        <h3 style="font-size: 15px; color: #1e293b; margin-bottom: 8px; font-weight: 800;">📌 Branch Allocations</h3>
+                        <h3 style="font-size: 15px; color: #1e293b; margin-bottom: 8px; font-weight: 800;">Branch Allocations</h3>
                         <table class="export-table">
                             <thead>
                                 <tr>
@@ -616,8 +641,8 @@
                 <div class="db-grid">
                     <div class="form-card">
                         <h3 style="margin-bottom: 16px; font-size: 18px; color: var(--pink);">Add New Team Member</h3>
-                        <div class="form-group"><label>Full Name</label><input type="text" id="new-name" placeholder="e.g. ZIAD DARWIN"></div>
-                        <div class="form-group"><label>HR ID</label><input type="text" id="new-hr" placeholder="e.g. HR1024"></div>
+                        <div class="form-group"><label>Full Name</label><input type="text" id="new-name" placeholder="Ziad Darwin"></div>
+                        <div class="form-group"><label>HR ID</label><input type="text" id="new-hr" placeholder="94531"></div>
                         <button class="btn btn-pink" onclick="window.addTeamMember()">Add to Database</button>
                     </div>
                     <div class="table-responsive">
@@ -633,7 +658,7 @@
                 <div class="db-grid">
                     <div class="form-card">
                         <h3 style="margin-bottom: 16px; font-size: 18px; color: var(--secondary);">Add New Branch</h3>
-                        <div class="form-group"><label>Branch Name</label><input type="text" id="new-branch-name" placeholder="Enter branch name..."></div>
+                        <div class="form-group"><label>Branch Name</label><input type="text" id="new-branch-name" placeholder="October 8"></div>
                         <button class="btn btn-success" onclick="window.addNewBranch()">Add Branch</button>
                     </div>
                     <div class="table-responsive">
@@ -649,8 +674,8 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
                     <h3 style="font-size: 18px; color: var(--pink);">Historical Daily Records</h3>
                     <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                        <div class="search-box" style="width: 260px;"><span>🔍</span><input type="text" id="record-search-input" placeholder="Search records..." oninput="filterRecords()"></div>
-                        <button class="btn btn-success" style="width: auto; padding: 8px 16px; font-size: 13px;" onclick="window.openReportModal()">📊 Export Detailed Daily Excel (.xlsx)</button>
+                        <div class="search-box" style="width: 260px;"><input type="text" id="record-search-input" placeholder="2026-11-29..." oninput="filterRecords()"></div>
+                        <button class="btn btn-success" style="width: auto; padding: 8px 16px; font-size: 13px;" onclick="window.openReportModal()">Export Detailed Daily Excel (.xlsx)</button>
                     </div>
                 </div>
                 <div id="records-container" style="display: flex; flex-direction: column; gap: 16px;"></div>
@@ -684,7 +709,6 @@
             night: { branchesList: [], teamMembers: [], allocations: {}, supportsAllocation: { snacks: [], chocolate: [], ambient: [] }, dailyRecords: [] }
         };
 
-        // Ready to be replaced with your upcoming schedule & branch order
         const ALL_THREE_SHIFTS_BRANCHES = [
             "October 1", "October 2", "October 3", "October 4", "October 5", "October 6", "October 7",
             "Sheikh Zayed 1", "Sheikh Zayed 2", "Sheikh Zayed 3", "Sheikh Zayed 4",
@@ -845,8 +869,14 @@
                 window.fbSet(presenceRef, { onlineAt: new Date().toLocaleTimeString() });
                 window.fbOnDisconnect(presenceRef).remove();
             } catch(e) {
-                console.error("Presence error:", e);
+                console.error(e);
             }
+        }
+
+        function normalizeArray(val) {
+            if(!val) return [];
+            if(Array.isArray(val)) return val;
+            return Object.values(val);
         }
 
         /* ================= SEPARATED RECEIVING & DISPATCHING LOGIC ================= */
@@ -855,6 +885,7 @@
             document.querySelectorAll('.tab-btn.bf-tab').forEach(el => el.classList.remove('active'));
             document.getElementById('recv-tab-' + tabName).classList.add('active');
             if(btn) btn.classList.add('active');
+            if(tabName === 'branches') renderRecvBranchesOrderTable();
             if(tabName === 'teams') renderReceivingTeams();
             if(tabName === 'records') renderSeparatedRecords();
         }
@@ -866,13 +897,15 @@
                 if(isRecvLocalAction) return;
                 const data = snapshot.val();
                 if(data) {
-                    receivingState.dispatchTeam = data.dispatchTeam || [];
-                    receivingState.receivingTeam = data.receivingTeam || [];
-                    receivingState.branchesList = (data.branchesList && data.branchesList.length > 0) ? data.branchesList : [...ALL_THREE_SHIFTS_BRANCHES];
+                    receivingState.dispatchTeam = normalizeArray(data.dispatchTeam);
+                    receivingState.receivingTeam = normalizeArray(data.receivingTeam);
+                    const cloudBranches = normalizeArray(data.branchesList);
+                    receivingState.branchesList = cloudBranches.length > 0 ? cloudBranches : [...ALL_THREE_SHIFTS_BRANCHES];
                     receivingState.branchAssignments = data.branchAssignments || {};
-                    receivingState.categories = (data.categories && data.categories.length > 0) ? data.categories : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
-                    receivingState.dispatchRecords = data.dispatchRecords ? (Array.isArray(data.dispatchRecords) ? data.dispatchRecords : Object.values(data.dispatchRecords)) : [];
-                    receivingState.receivingRecords = data.receivingRecords ? (Array.isArray(data.receivingRecords) ? data.receivingRecords : Object.values(data.receivingRecords)) : [];
+                    const cloudCats = normalizeArray(data.categories);
+                    receivingState.categories = cloudCats.length > 0 ? cloudCats.map(c => ({ ...c, members: normalizeArray(c.members) })) : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
+                    receivingState.dispatchRecords = normalizeArray(data.dispatchRecords);
+                    receivingState.receivingRecords = normalizeArray(data.receivingRecords);
                 }
                 renderReceivingUI();
             });
@@ -880,7 +913,7 @@
 
         function saveReceivingToCloud() {
             isRecvLocalAction = true;
-            window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v1/'), receivingState).then(() => {
+            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v1/'), receivingState).then(() => {
                 setTimeout(() => { isRecvLocalAction = false; }, 350);
             });
         }
@@ -890,8 +923,74 @@
             renderReceivingBranchesTable();
             renderDispatcherInspector();
             renderReceivingCategoriesGrid();
+            renderRecvBranchesOrderTable();
             renderReceivingTeams();
             renderSeparatedRecords();
+        }
+
+        function addRecvCustomBranch() {
+            const input = document.getElementById('recv-new-branch-input');
+            const name = input.value.trim();
+            if(!name) return;
+            receivingState.branchesList.push(name);
+            input.value = '';
+            saveReceivingToCloud();
+            renderReceivingBranchesTable();
+            renderRecvBranchesOrderTable();
+        }
+        window.addRecvCustomBranch = addRecvCustomBranch;
+
+        function deleteRecvCustomBranch(idx) {
+            const branchName = receivingState.branchesList[idx];
+            receivingState.branchesList.splice(idx, 1);
+            if(branchName && receivingState.branchAssignments) {
+                delete receivingState.branchAssignments[branchName];
+            }
+            saveReceivingToCloud();
+            renderReceivingBranchesTable();
+            renderRecvBranchesOrderTable();
+            renderDispatcherInspector();
+        }
+        window.deleteRecvCustomBranch = deleteRecvCustomBranch;
+
+        function moveRecvBranchUp(idx) {
+            if(idx <= 0) return;
+            const tmp = receivingState.branchesList[idx];
+            receivingState.branchesList[idx] = receivingState.branchesList[idx - 1];
+            receivingState.branchesList[idx - 1] = tmp;
+            saveReceivingToCloud();
+            renderReceivingBranchesTable();
+            renderRecvBranchesOrderTable();
+        }
+        window.moveRecvBranchUp = moveRecvBranchUp;
+
+        function moveRecvBranchDown(idx) {
+            if(idx >= receivingState.branchesList.length - 1) return;
+            const tmp = receivingState.branchesList[idx];
+            receivingState.branchesList[idx] = receivingState.branchesList[idx + 1];
+            receivingState.branchesList[idx + 1] = tmp;
+            saveReceivingToCloud();
+            renderReceivingBranchesTable();
+            renderRecvBranchesOrderTable();
+        }
+        window.moveRecvBranchDown = moveRecvBranchDown;
+
+        function renderRecvBranchesOrderTable() {
+            const tbody = document.getElementById('recv-branches-order-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = receivingState.branchesList.map((br, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${br}</strong></td>
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="moveRecvBranchUp(${i})">Up</button>
+                            <button class="btn" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="moveRecvBranchDown(${i})">Down</button>
+                            <button class="btn btn-danger" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="deleteRecvCustomBranch(${i})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
         }
 
         function getDispatchAssignmentCounts() {
@@ -915,7 +1014,7 @@
                 if(v && v !== 'Without Dispatcher') namesSet.add(v);
             });
 
-            let html = '<option value="">-- Or select a dispatcher --</option>';
+            let html = '<option value="">-- Select Dispatcher --</option>';
             Array.from(namesSet).sort().forEach(name => {
                 html += `<option value="${name}" ${name === currentVal ? 'selected' : ''}>${name}</option>`;
             });
@@ -927,7 +1026,7 @@
             if(!box) return;
             const query = (document.getElementById('inspector-search-input')?.value || '').trim().toLowerCase();
             if(!query) {
-                box.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Select or type a dispatcher name to view yesterday and today assignment details.</span>';
+                box.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Ziad Darwin</span>';
                 return;
             }
 
@@ -946,7 +1045,7 @@
             let yesterdayRec = records.find(r => r.dateIso === yesterdayIso) || records.find(r => r.dateIso !== todayIso);
 
             if(matchedNames.size === 0) {
-                box.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">No dispatcher matched "<strong>${query}</strong>".</span>`;
+                box.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">${query}</span>`;
                 return;
             }
 
@@ -979,9 +1078,9 @@
 
                 outputHtml += `
                     <div style="padding: 10px 12px; border-radius: 10px; background: var(--card-bg); border-left: 4px solid ${badgeColor}; margin-bottom: 8px;">
-                        <div style="font-weight: 900; font-size: 15px; margin-bottom: 4px;">👤 ${repName}</div>
-                        <div style="font-size: 13px; margin-bottom: 3px;">📅 <strong>Yesterday:</strong> ${yestLabel}</div>
-                        <div style="font-size: 13px;">📍 <strong>Today:</strong> ${todayLabel}</div>
+                        <div style="font-weight: 900; font-size: 15px; margin-bottom: 4px;">${repName}</div>
+                        <div style="font-size: 13px; margin-bottom: 3px;"><strong>Yesterday:</strong> ${yestLabel}</div>
+                        <div style="font-size: 13px;"><strong>Today:</strong> ${todayLabel}</div>
                     </div>
                 `;
             });
@@ -1026,11 +1125,11 @@
                 if(isMulti) {
                     selectClass = 'assigned-multi';
                     rowClass = 'row-multi';
-                    badgeHtml = `<span style="background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">🟢 Assigned (${repCount}x)</span>`;
+                    badgeHtml = `<span style="background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">Assigned (${repCount}x)</span>`;
                 } else if(isOnce) {
                     selectClass = 'assigned-once';
                     rowClass = 'row-once';
-                    badgeHtml = `<span style="background: rgba(234,179,8,0.22); color: #eab308; border: 1px solid #eab308; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">🟡 Once (1x)</span>`;
+                    badgeHtml = `<span style="background: rgba(234,179,8,0.22); color: #eab308; border: 1px solid #eab308; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">Once (1x)</span>`;
                 } else if(assignedRep === 'Without Dispatcher') {
                     badgeHtml = `<span style="color: var(--text-muted); font-size: 12px;">Without Dispatcher</span>`;
                 }
@@ -1113,8 +1212,8 @@
                                 <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Required: ${reqCount}</div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px;">
-                                <input type="number" min="1" max="20" value="${reqCount}" style="width: 62px; padding: 5px 8px; font-size: 12px;" title="Required count" onchange="updateCategoryRequiredCount(${catIdx}, this.value)">
-                                <button class="btn btn-danger" style="padding: 5px 9px; font-size: 11px; width: auto;" onclick="deleteReceivingCategory(${catIdx})" title="Delete category">✕</button>
+                                <input type="number" min="1" max="20" value="${reqCount}" style="width: 62px; padding: 5px 8px; font-size: 12px;" onchange="updateCategoryRequiredCount(${catIdx}, this.value)">
+                                <button class="btn btn-danger" style="padding: 5px 9px; font-size: 11px; width: auto;" onclick="deleteReceivingCategory(${catIdx})">X</button>
                             </div>
                         </div>
                         <div class="support-items-list">${rowsHtml}</div>
@@ -1132,7 +1231,7 @@
             const countInput = document.getElementById('new-category-count');
             const name = nameInput.value.trim();
             const count = Math.max(1, parseInt(countInput.value) || 1);
-            if(!name) { alert("Please enter a category name first."); return; }
+            if(!name) return;
 
             receivingState.categories.push({
                 id: 'cat_' + Date.now(),
@@ -1163,11 +1262,9 @@
         window.updateCategorySlot = updateCategorySlot;
 
         function deleteReceivingCategory(catIdx) {
-            if(confirm("Delete this receiving category?")) {
-                receivingState.categories.splice(catIdx, 1);
-                saveReceivingToCloud();
-                renderReceivingCategoriesGrid();
-            }
+            receivingState.categories.splice(catIdx, 1);
+            saveReceivingToCloud();
+            renderReceivingCategoriesGrid();
         }
         window.deleteReceivingCategory = deleteReceivingCategory;
 
@@ -1175,7 +1272,7 @@
             const role = document.getElementById('recv-team-role').value;
             const name = document.getElementById('recv-member-name').value.trim();
             const hr = document.getElementById('recv-member-hr').value.trim();
-            if(!name) { alert("Please enter member name."); return; }
+            if(!name) return;
 
             if(role === 'dispatch') {
                 receivingState.dispatchTeam.push({ name, hr });
@@ -1206,7 +1303,7 @@
             const rBody = document.getElementById('recv-receiving-team-tbody');
             if(dBody) {
                 dBody.innerHTML = receivingState.dispatchTeam.length === 0
-                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No dispatching team members yet.</td></tr>'
+                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Ziad Darwin - 94531</td></tr>'
                     : receivingState.dispatchTeam.map((m, i) => `
                         <tr>
                             <td>${i + 1}</td>
@@ -1218,7 +1315,7 @@
             }
             if(rBody) {
                 rBody.innerHTML = receivingState.receivingTeam.length === 0
-                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No receiving team members yet.</td></tr>'
+                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Ziad Darwin - 94531</td></tr>'
                     : receivingState.receivingTeam.map((m, i) => `
                         <tr>
                             <td>${i + 1}</td>
@@ -1231,64 +1328,61 @@
         }
 
         function clearDispatchPlan() {
-            if(confirm("Clear today's dispatching branch assignments?")) {
-                receivingState.branchAssignments = {};
-                saveReceivingToCloud();
-                renderReceivingBranchesTable();
-                renderDispatcherInspector();
-            }
+            receivingState.branchAssignments = {};
+            saveReceivingToCloud();
+            renderReceivingBranchesTable();
+            renderDispatcherInspector();
         }
         window.clearDispatchPlan = clearDispatchPlan;
 
         function clearReceivingPlan() {
-            if(confirm("Clear today's receiving category assignments?")) {
-                receivingState.categories.forEach(c => { c.members = []; });
-                saveReceivingToCloud();
-                renderReceivingCategoriesGrid();
-            }
+            receivingState.categories.forEach(c => { c.members = []; });
+            saveReceivingToCloud();
+            renderReceivingCategoriesGrid();
         }
         window.clearReceivingPlan = clearReceivingPlan;
 
         function saveDispatchRecord() {
-            const todayIso = new Date().toISOString().split('T')[0];
-            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
+            const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
             const snap = {
                 dateIso,
                 dateStr,
-                savedAt: new Date().toLocaleTimeString(),
+                savedAt: now.toLocaleTimeString(),
                 branchesList: JSON.parse(JSON.stringify(receivingState.branchesList)),
-                branchAssignments: JSON.parse(JSON.stringify(receivingState.branchAssignments))
+                branchAssignments: JSON.parse(JSON.stringify(receivingState.branchAssignments || {}))
             };
 
             if(!Array.isArray(receivingState.dispatchRecords)) receivingState.dispatchRecords = [];
-            const idx = receivingState.dispatchRecords.findIndex(r => r.dateIso === todayIso);
-            if(idx >= 0) receivingState.dispatchRecords[idx] = snap;
-            else receivingState.dispatchRecords.unshift(snap);
+            receivingState.dispatchRecords.unshift(snap);
 
-            saveReceivingToCloud();
-            renderSeparatedRecords();
-            alert("Dispatching plan saved with today's date!");
+            saveReceivingToCloud().then(() => {
+                renderSeparatedRecords();
+                renderDispatcherInspector();
+                alert("Saved");
+            });
         }
         window.saveDispatchRecord = saveDispatchRecord;
 
         function saveReceivingOnlyRecord() {
-            const todayIso = new Date().toISOString().split('T')[0];
-            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
+            const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
             const snap = {
                 dateIso,
                 dateStr,
-                savedAt: new Date().toLocaleTimeString(),
+                savedAt: now.toLocaleTimeString(),
                 categories: JSON.parse(JSON.stringify(receivingState.categories))
             };
 
             if(!Array.isArray(receivingState.receivingRecords)) receivingState.receivingRecords = [];
-            const idx = receivingState.receivingRecords.findIndex(r => r.dateIso === todayIso);
-            if(idx >= 0) receivingState.receivingRecords[idx] = snap;
-            else receivingState.receivingRecords.unshift(snap);
+            receivingState.receivingRecords.unshift(snap);
 
-            saveReceivingToCloud();
-            renderSeparatedRecords();
-            alert("Receiving plan saved with today's date!");
+            saveReceivingToCloud().then(() => {
+                renderSeparatedRecords();
+                alert("Saved");
+            });
         }
         window.saveReceivingOnlyRecord = saveReceivingOnlyRecord;
 
@@ -1299,15 +1393,15 @@
             if(dContainer) {
                 const dRecs = receivingState.dispatchRecords || [];
                 dContainer.innerHTML = dRecs.length === 0
-                    ? '<p style="color: var(--text-muted); font-size: 13px;">No saved dispatching records yet.</p>'
+                    ? '<p style="color: var(--text-muted); font-size: 13px;">Ziad Darwin (94531)</p>'
                     : dRecs.map((rec, idx) => `
                         <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                             <div>
-                                <h4 style="color: var(--pink); font-size: 15px; margin-bottom: 3px;">📅 ${rec.dateStr} (${rec.dateIso})</h4>
-                                <p style="color: var(--text-muted); font-size: 12px;">Saved at: ${rec.savedAt || ''}</p>
+                                <h4 style="color: var(--pink); font-size: 15px; margin-bottom: 3px;">${rec.dateStr} (${rec.dateIso})</h4>
+                                <p style="color: var(--text-muted); font-size: 12px;">${rec.savedAt || ''}</p>
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <button class="btn btn-success" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="exportDispatchExcel(${idx})">📥 Excel</button>
+                                <button class="btn btn-success" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="exportDispatchExcel(${idx})">Excel</button>
                                 <button class="btn btn-danger" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="deleteSeparatedRecord('dispatch', ${idx})">Delete</button>
                             </div>
                         </div>
@@ -1317,15 +1411,15 @@
             if(rContainer) {
                 const rRecs = receivingState.receivingRecords || [];
                 rContainer.innerHTML = rRecs.length === 0
-                    ? '<p style="color: var(--text-muted); font-size: 13px;">No saved receiving records yet.</p>'
+                    ? '<p style="color: var(--text-muted); font-size: 13px;">Ziad Darwin (94531)</p>'
                     : rRecs.map((rec, idx) => `
                         <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                             <div>
-                                <h4 style="color: #c084fc; font-size: 15px; margin-bottom: 3px;">📅 ${rec.dateStr} (${rec.dateIso})</h4>
-                                <p style="color: var(--text-muted); font-size: 12px;">Saved at: ${rec.savedAt || ''}</p>
+                                <h4 style="color: #c084fc; font-size: 15px; margin-bottom: 3px;">${rec.dateStr} (${rec.dateIso})</h4>
+                                <p style="color: var(--text-muted); font-size: 12px;">${rec.savedAt || ''}</p>
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <button class="btn btn-success" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="exportReceivingOnlyExcel(${idx})">📥 Excel</button>
+                                <button class="btn btn-success" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="exportReceivingOnlyExcel(${idx})">Excel</button>
                                 <button class="btn btn-danger" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="deleteSeparatedRecord('receiving', ${idx})">Delete</button>
                             </div>
                         </div>
@@ -1334,12 +1428,10 @@
         }
 
         function deleteSeparatedRecord(type, idx) {
-            if(confirm("Delete this record?")) {
-                if(type === 'dispatch') receivingState.dispatchRecords.splice(idx, 1);
-                else receivingState.receivingRecords.splice(idx, 1);
-                saveReceivingToCloud();
-                renderSeparatedRecords();
-            }
+            if(type === 'dispatch') receivingState.dispatchRecords.splice(idx, 1);
+            else receivingState.receivingRecords.splice(idx, 1);
+            saveReceivingToCloud();
+            renderSeparatedRecords();
         }
         window.deleteSeparatedRecord = deleteSeparatedRecord;
 
@@ -1400,12 +1492,18 @@
                 if(isLocalAction) return;
                 const data = snapshot.val();
                 if(data) {
-                    if(data.branchesList !== undefined) shiftData[activeShiftKey].branchesList = data.branchesList;
-                    if(data.teamMembers) shiftData[activeShiftKey].teamMembers = data.teamMembers;
+                    if(data.branchesList !== undefined) shiftData[activeShiftKey].branchesList = normalizeArray(data.branchesList);
+                    if(data.teamMembers) shiftData[activeShiftKey].teamMembers = normalizeArray(data.teamMembers);
                     if(data.allocations !== undefined) shiftData[activeShiftKey].allocations = data.allocations || {};
-                    if(data.supportsAllocation !== undefined) shiftData[activeShiftKey].supportsAllocation = data.supportsAllocation || { snacks: [], chocolate: [], ambient: [] };
-                    if(data.dailyRecords && Array.isArray(data.dailyRecords)) {
-                        shiftData[activeShiftKey].dailyRecords = data.dailyRecords;
+                    if(data.supportsAllocation !== undefined) {
+                        shiftData[activeShiftKey].supportsAllocation = {
+                            snacks: normalizeArray(data.supportsAllocation.snacks),
+                            chocolate: normalizeArray(data.supportsAllocation.chocolate),
+                            ambient: normalizeArray(data.supportsAllocation.ambient)
+                        };
+                    }
+                    if(data.dailyRecords) {
+                        shiftData[activeShiftKey].dailyRecords = normalizeArray(data.dailyRecords);
                     }
                 }
                 initAppUI();
@@ -1414,8 +1512,8 @@
 
         function saveShiftToCloud() {
             isLocalAction = true;
-            window.fbSet(window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`), shiftData[activeShiftKey]).then(() => {
-                setTimeout(() => { isLocalAction = false; }, 300);
+            return window.fbSet(window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`), shiftData[activeShiftKey]).then(() => {
+                setTimeout(() => { isLocalAction = false; }, 350);
             });
         }
 
@@ -1439,15 +1537,12 @@
         }
 
         function startNewPlan() {
-            if(confirm("هل أنت متأكد من بدء بلان جديدة؟ سيتم تفريغ الفروع الحالية ولن يتم مسح السجلات القديمة.")) {
-                let cur = shiftData[activeShiftKey];
-                cur.allocations = {};
-                cur.supportsAllocation = { snacks: [], chocolate: [], ambient: [] };
-                saveShiftToCloud();
-                renderSupportsUI();
-                renderBranches();
-                alert("تم تفريغ البلان بنجاح!");
-            }
+            let cur = shiftData[activeShiftKey];
+            cur.allocations = {};
+            cur.supportsAllocation = { snacks: [], chocolate: [], ambient: [] };
+            saveShiftToCloud();
+            renderSupportsUI();
+            renderBranches();
         }
         window.startNewPlan = startNewPlan;
 
@@ -1483,7 +1578,7 @@
             if(!tbody) return;
             tbody.innerHTML = '';
             if(cur.teamMembers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No team members added yet.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Ziad Darwin - 94531</td></tr>';
                 return;
             }
             cur.teamMembers.forEach((member, index) => {
@@ -1501,7 +1596,7 @@
         function addTeamMember() {
             const name = document.getElementById('new-name').value.trim();
             const hr = document.getElementById('new-hr').value.trim();
-            if(!name || !hr) { alert('Please enter both Name and HR ID'); return; }
+            if(!name || !hr) return;
             shiftData[activeShiftKey].teamMembers.push({ name, hr });
             document.getElementById('new-name').value = '';
             document.getElementById('new-hr').value = '';
@@ -1527,7 +1622,7 @@
             if(!tbody) return;
             tbody.innerHTML = '';
             if(cur.branchesList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No branches added yet in this shift.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">October 8</td></tr>';
                 return;
             }
             cur.branchesList.forEach((branch, index) => {
@@ -1537,9 +1632,9 @@
                         <td><strong>${branch}</strong></td>
                         <td>
                             <div style="display: flex; gap: 4px;">
-                                <button class="btn" style="padding: 4px 8px; font-size: 11px; width: auto;" onclick="moveBranchUp(${index})">⬆️</button>
-                                <button class="btn" style="padding: 4px 8px; font-size: 11px; width: auto;" onclick="moveBranchDown(${index})">⬇️</button>
-                                <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px; width: auto;" onclick="deleteBranch(${index})">✕</button>
+                                <button class="btn" style="padding: 4px 8px; font-size: 11px; width: auto;" onclick="moveBranchUp(${index})">Up</button>
+                                <button class="btn" style="padding: 4px 8px; font-size: 11px; width: auto;" onclick="moveBranchDown(${index})">Down</button>
+                                <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px; width: auto;" onclick="deleteBranch(${index})">X</button>
                             </div>
                         </td>
                     </tr>
@@ -1550,7 +1645,7 @@
 
         function addNewBranch() {
             const name = document.getElementById('new-branch-name').value.trim();
-            if(!name) { alert('Please enter branch name'); return; }
+            if(!name) return;
             shiftData[activeShiftKey].branchesList.push(name);
             document.getElementById('new-branch-name').value = '';
             saveShiftToCloud();
@@ -1605,7 +1700,7 @@
                 const list = cur.supportsAllocation[cat] || [];
                 
                 if(list.length === 0) {
-                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 12px;">No support assigned yet.</p>';
+                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 12px;">Ziad Darwin (94531)</p>';
                     return;
                 }
 
@@ -1625,7 +1720,7 @@
                                     ${optionsHTML}
                                 </select>
                             </div>
-                            <button class="btn btn-danger" style="padding: 8px 12px; font-size: 12px; width: auto;" onclick="removeSupportItem('${cat}', ${idx})">✕</button>
+                            <button class="btn btn-danger" style="padding: 8px 12px; font-size: 12px; width: auto;" onclick="removeSupportItem('${cat}', ${idx})">X</button>
                         </div>
                     `;
                 });
@@ -1640,7 +1735,7 @@
             tbody.innerHTML = '';
 
             if(cur.branchesList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No branches in this shift. Add branches from Branches tab.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">October 8</td></tr>';
                 document.getElementById('stat-total').innerText = 0;
                 document.getElementById('stat-covered').innerText = 0;
                 document.getElementById('stat-conflicts').innerText = 0;
@@ -1722,28 +1817,26 @@
 
         function saveDailyRecord() {
             let cur = shiftData[activeShiftKey];
-            const todayIso = new Date().toISOString().split('T')[0];
-            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
+            const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
             
             const recordObj = { 
                 dateStr, 
-                dateIso: todayIso, 
-                allocations: JSON.parse(JSON.stringify(cur.allocations)),
+                dateIso: todayIso,
+                savedAt: now.toLocaleTimeString(),
+                allocations: JSON.parse(JSON.stringify(cur.allocations || {})),
                 supports: JSON.parse(JSON.stringify(cur.supportsAllocation || { snacks: [], chocolate: [], ambient: [] })),
-                branchesList: JSON.parse(JSON.stringify(cur.branchesList))
+                branchesList: JSON.parse(JSON.stringify(cur.branchesList || []))
             };
             
-            if(!cur.dailyRecords) cur.dailyRecords = [];
-            const existingIndex = cur.dailyRecords.findIndex(r => r.dateIso === todayIso);
-            if(existingIndex >= 0) {
-                cur.dailyRecords[existingIndex] = recordObj;
-            } else {
-                cur.dailyRecords.unshift(recordObj);
-            }
+            if(!Array.isArray(cur.dailyRecords)) cur.dailyRecords = [];
+            cur.dailyRecords.unshift(recordObj);
 
-            saveShiftToCloud();
-            alert("تم حفظ بلان اليوم مع السابورت في السجلات بنجاح ولن تضيع أبدًا!");
-            renderRecords();
+            saveShiftToCloud().then(() => {
+                renderRecords();
+                alert("Saved");
+            });
         }
         window.saveDailyRecord = saveDailyRecord;
 
@@ -1753,26 +1846,26 @@
             if(!container) return;
             container.innerHTML = '';
             
-            const recordsList = cur.dailyRecords || [];
+            const recordsList = normalizeArray(cur.dailyRecords);
             const query = (document.getElementById('record-search-input')?.value || '').toLowerCase();
-            const filteredRecords = recordsList.filter(rec => rec.dateStr.toLowerCase().includes(query) || rec.dateIso.includes(query));
+            const filteredRecords = recordsList.filter(rec => (rec.dateStr || '').toLowerCase().includes(query) || (rec.dateIso || '').includes(query));
 
             if(filteredRecords.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted);">No matching records found.</p>';
+                container.innerHTML = '<p style="color: var(--text-muted);">Ziad Darwin (94531)</p>';
                 return;
             }
 
-            filteredRecords.forEach((rec, idx) => {
+            filteredRecords.forEach((rec) => {
                 const originalIndex = recordsList.indexOf(rec);
                 container.innerHTML += `
                     <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 20px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                         <div>
-                            <h4 style="color: var(--pink); font-size: 16px; margin-bottom: 4px;">📅 Date: ${rec.dateStr}</h4>
-                            <p style="color: var(--text-muted); font-size: 13px;">Locked snapshot with branch & support allocations.</p>
+                            <h4 style="color: var(--pink); font-size: 16px; margin-bottom: 4px;">${rec.dateStr}</h4>
+                            <p style="color: var(--text-muted); font-size: 13px;">${rec.savedAt || ''}</p>
                         </div>
                         <div style="display: flex; gap: 10px;">
-                            <button class="btn" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="viewRecordSnapshot(${originalIndex})">👁️ View</button>
-                            <button class="btn btn-danger" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="deleteRecord(${originalIndex})">Delete Record</button>
+                            <button class="btn" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="viewRecordSnapshot(${originalIndex})">View</button>
+                            <button class="btn btn-danger" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="deleteRecord(${originalIndex})">Delete</button>
                         </div>
                     </div>
                 `;
@@ -1787,15 +1880,14 @@
 
         function viewRecordSnapshot(idx) {
             let cur = shiftData[activeShiftKey];
-            if (!cur.dailyRecords || !cur.dailyRecords[idx]) {
-                alert("Record not found.");
-                return;
-            }
-            const rec = cur.dailyRecords[idx];
+            const recordsList = normalizeArray(cur.dailyRecords);
+            if (!recordsList[idx]) return;
+            const rec = recordsList[idx];
             document.getElementById('modal-title').innerText = `Snapshot - ${rec.dateStr}`;
             
             let branchesHtml = '';
-            let bList = rec.branchesList || Object.keys(rec.allocations || {});
+            let bList = normalizeArray(rec.branchesList);
+            if(bList.length === 0 && rec.allocations) bList = Object.keys(rec.allocations);
             let validIdx = 1;
             
             bList.forEach((branch) => {
@@ -1806,20 +1898,20 @@
             });
 
             if(!branchesHtml) {
-                branchesHtml = '<tr><td colspan="3" style="text-align:center;">No branches assigned in this record.</td></tr>';
+                branchesHtml = '<tr><td colspan="3" style="text-align:center;">Ziad Darwin (94531)</td></tr>';
             }
 
-            let snacksList = rec.supports?.snacks || [];
-            let chocoList = rec.supports?.chocolate || [];
-            let ambientList = rec.supports?.ambient || [];
+            let snacksList = normalizeArray(rec.supports?.snacks);
+            let chocoList = normalizeArray(rec.supports?.chocolate);
+            let ambientList = normalizeArray(rec.supports?.ambient);
 
             const formatSupList = (list) => {
-                let filtered = list.filter(x => x && x.trim() !== "");
+                let filtered = list.filter(x => x && String(x).trim() !== "");
                 return filtered.length === 0 ? '<li>None</li>' : filtered.map(x => `<li>${x}</li>`).join('');
             };
 
             const contentHtml = `
-                <h4 style="font-size: 15px; color: var(--text); margin-bottom: 8px; font-weight: 800;">📌 Branch Allocations</h4>
+                <h4 style="font-size: 15px; color: var(--text); margin-bottom: 8px; font-weight: 800;">Branch Allocations</h4>
                 <table class="export-table" style="margin-bottom: 20px;">
                     <thead><tr><th>#</th><th>Branch Name</th><th>Dispatcher</th></tr></thead>
                     <tbody>${branchesHtml}</tbody>
@@ -1842,9 +1934,10 @@
 
         function downloadSnapshotExcel(rec) {
             let reportRows = [];
-            let bList = rec.branchesList || Object.keys(rec.allocations || {});
+            let bList = normalizeArray(rec.branchesList);
+            if(bList.length === 0 && rec.allocations) bList = Object.keys(rec.allocations);
             bList.forEach((branch, i) => {
-                let rep = rec.allocations[branch] || "Unassigned";
+                let rep = (rec.allocations && rec.allocations[branch]) || "Unassigned";
                 reportRows.push({ "Index": i + 1, "Branch Name": branch, "Dispatcher Name": rep });
             });
 
@@ -1855,17 +1948,15 @@
         }
         window.downloadSnapshotExcel = downloadSnapshotExcel;
 
-        function closeModal(e) { document.getElementById('modal-overlay').style.display = 'none'; }
+        function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
         window.closeModal = closeModal;
         function closeModalForce() { document.getElementById('modal-overlay').style.display = 'none'; }
         window.closeModalForce = closeModalForce;
 
         function deleteRecord(idx) {
-            if(confirm("Are you sure you want to delete this specific record?")) {
-                shiftData[activeShiftKey].dailyRecords.splice(idx, 1);
-                saveShiftToCloud();
-                renderRecords();
-            }
+            shiftData[activeShiftKey].dailyRecords.splice(idx, 1);
+            saveShiftToCloud();
+            renderRecords();
         }
         window.deleteRecord = deleteRecord;
 
@@ -1884,8 +1975,8 @@
                 let activeUsersObj = liveActiveUsers?.[key] || {};
                 let activeCount = Object.keys(activeUsersObj).length;
                 let activeBadge = activeCount > 0 
-                    ? `<span style="background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid rgba(16,185,129,0.3); padding: 4px 12px; border-radius: 8px; font-weight: 800;">🟢 ${activeCount} Online</span>`
-                    : `<span style="color: var(--text-muted);">🔴 0 Offline</span>`;
+                    ? `<span style="background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid rgba(16,185,129,0.3); padding: 4px 12px; border-radius: 8px; font-weight: 800;">${activeCount} Online</span>`
+                    : `<span style="color: var(--text-muted);">0 Offline</span>`;
 
                 tbody.innerHTML += `
                     <tr>
@@ -1907,7 +1998,7 @@
             globalShiftsMeta[key].enabled = newEn;
             
             window.fbSet(window.fbRef(window.fbDB, 'shifts_stable_v1_meta/'), globalShiftsMeta).then(() => {
-                alert(`${key} updated successfully!`);
+                alert("Saved");
             });
         }
         window.updateShiftConfig = updateShiftConfig;
@@ -1923,7 +2014,7 @@
                     <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <h4 style="color: var(--secondary); font-size: 16px; margin-bottom: 4px;">${sh.title} (${key})</h4>
-                            <p style="color: var(--text-muted); font-size: 13px;">Status: ${sh.enabled ? 'Active' : 'Disabled'}</p>
+                            <p style="color: var(--text-muted); font-size: 13px;">${sh.enabled ? 'Active' : 'Disabled'}</p>
                         </div>
                         <span style="background: var(--select-bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 13px;">Password: <strong>${sh.pass}</strong></span>
                     </div>
@@ -1937,7 +2028,7 @@
             if(!container) return;
             container.innerHTML = '';
             if(cur.teamMembers.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted); font-size: 13px;">No team members found.</p>';
+                container.innerHTML = '<p style="color: var(--text-muted); font-size: 13px;">Ziad Darwin (94531)</p>';
                 return;
             }
             cur.teamMembers.forEach(m => {
@@ -1952,12 +2043,12 @@
         }
         window.openReportModal = openReportModal;
 
-        function closeReportModal(e) { document.getElementById('report-modal-overlay').style.display = 'none'; }
+        function closeReportModal() { document.getElementById('report-modal-overlay').style.display = 'none'; }
         window.closeReportModal = closeReportModal;
         function closeReportModalForce() { document.getElementById('report-modal-overlay').style.display = 'none'; }
         window.closeReportModalForce = closeReportModalForce;
 
-        function toggleSelectAllReps(btn) {
+        function toggleSelectAllReps() {
             const checkboxes = document.querySelectorAll('input[name="report-rep-checkbox"]');
             const allChecked = Array.from(checkboxes).every(cb => cb.checked);
             checkboxes.forEach(cb => cb.checked = !allChecked);
@@ -1969,7 +2060,7 @@
             const checkboxes = document.querySelectorAll('input[name="report-rep-checkbox"]:checked');
             let selectedReps = Array.from(checkboxes).map(cb => cb.value);
             if(selectedReps.length === 0) { selectedReps = cur.teamMembers.map(m => m.name); }
-            if(!cur.dailyRecords || cur.dailyRecords.length === 0) { alert("No saved records available."); return; }
+            if(!cur.dailyRecords || cur.dailyRecords.length === 0) return;
 
             let reportRows = [];
             cur.dailyRecords.forEach(rec => {
@@ -1995,7 +2086,6 @@
             XLSX.utils.book_append_sheet(workbook, worksheet, "Shift Daily Report");
             XLSX.writeFile(workbook, `Shift_Report_${activeShiftKey}_${new Date().toISOString().split('T')[0]}.xlsx`);
             closeReportModalForce();
-            alert("Report generated successfully!");
         }
         window.generateMonthlyExcelReport = generateMonthlyExcelReport;
 
@@ -2014,7 +2104,7 @@
                     rowsHtml += `<tr><td>${idx++}</td><td>${branch}</td><td>${rep}</td></tr>`;
                 }
             });
-            expBranchesTbody.innerHTML = hasExportable ? rowsHtml : '<tr><td colspan="3" style="text-align:center;">No assigned branches to export.</td></tr>';
+            expBranchesTbody.innerHTML = hasExportable ? rowsHtml : '<tr><td colspan="3" style="text-align:center;">Ziad Darwin (94531)</td></tr>';
 
             ['snacks', 'chocolate', 'ambient'].forEach(cat => {
                 const ul = document.getElementById(`export-${cat}-ul`);
