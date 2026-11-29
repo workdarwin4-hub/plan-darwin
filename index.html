@@ -192,6 +192,25 @@
         tr.row-once { background: rgba(234, 179, 8, 0.08); }
         tr.row-multi { background: rgba(16, 185, 129, 0.09); }
 
+        .truck-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+        .truck-jumbo {
+            background: rgba(124, 58, 237, 0.2);
+            color: #c4b5fd;
+            border: 1px solid rgba(167, 139, 250, 0.45);
+        }
+        .truck-incar {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+        }
+
         .db-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
         .form-card { background: var(--card-bg); border: 1px solid var(--border); padding: 24px; border-radius: 14px; height: fit-content; }
         .form-group { margin-bottom: 16px; }
@@ -240,7 +259,7 @@
     <div id="login-screen">
         <div class="login-card">
             <h1>Market Plan</h1>
-            <p>Enter your shift, receiving, or admin password</p>
+            <p>Enter access password</p>
             <input type="password" id="pass-input" class="login-input" placeholder="•••••" onkeydown="if(event.key === 'Enter') checkLogin()">
             <button class="btn btn-pink" onclick="checkLogin()">Login</button>
             <p id="login-err" style="color: var(--danger); margin-top: 12px; font-size: 13px; display: none;">Invalid Password</p>
@@ -325,9 +344,9 @@
             <div class="nav-tabs">
                 <button class="tab-btn bf-tab active" onclick="switchRecvTab('dispatch', this)">Dispatching</button>
                 <button class="tab-btn bf-tab" onclick="switchRecvTab('receiving', this)">Receiving</button>
-                <button class="tab-btn bf-tab" onclick="switchRecvTab('branches', this)">Branches Order</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('branches', this)">Branches</button>
                 <button class="tab-btn bf-tab" onclick="switchRecvTab('teams', this)">Teams</button>
-                <button class="tab-btn bf-tab" onclick="switchRecvTab('records', this)">Saved Records</button>
+                <button class="tab-btn bf-tab" onclick="switchRecvTab('records', this)">Records</button>
                 <button class="tab-btn" onclick="toggleTheme()" style="background: var(--border); color: var(--text); border: none;">Theme</button>
                 <button class="tab-btn btn-danger" style="color: white;" onclick="location.reload()">Logout</button>
             </div>
@@ -338,11 +357,11 @@
             <div id="recv-tab-dispatch" class="recv-tab-content active">
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <h4>All 3 Shifts Branches</h4>
+                        <h4>Scheduled Branches</h4>
                         <div class="val" id="recv-stat-branches" style="color: var(--secondary);">0</div>
                     </div>
                     <div class="stat-card">
-                        <h4>Assigned Branches Today</h4>
+                        <h4>Assigned Branches</h4>
                         <div class="val" id="recv-stat-assigned" style="color: var(--accent);">0</div>
                     </div>
                     <div class="stat-card">
@@ -355,7 +374,7 @@
 
                 <!-- Dispatcher Inspector -->
                 <div class="inspector-card">
-                    <div class="section-title purple" style="margin-bottom: 6px;">Dispatcher Inspector: Yesterday vs Today & Assigned Branches</div>
+                    <div class="section-title purple" style="margin-bottom: 6px;">Dispatcher Inspector</div>
                     <div class="inspector-grid">
                         <div style="display: flex; flex-direction: column; gap: 10px;">
                             <input type="text" id="inspector-search-input" placeholder="Ziad Darwin" oninput="renderDispatcherInspector()">
@@ -372,7 +391,7 @@
                 <!-- Dispatching Toolbar -->
                 <div class="toolbar">
                     <div class="search-box">
-                        <input type="text" id="recv-branch-search" placeholder="Ziad Darwin..." oninput="renderReceivingBranchesTable()">
+                        <input type="text" id="recv-branch-search" placeholder="Ziad Darwin" oninput="renderReceivingBranchesTable()">
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                         <button class="btn btn-warning" style="width: auto;" onclick="clearDispatchPlan()">New Dispatch Plan</button>
@@ -381,15 +400,16 @@
                     </div>
                 </div>
 
-                <div class="section-title">All 3 Shifts Branches</div>
+                <div class="section-title">Schedule Branches & Truck Type</div>
                 <div class="table-responsive">
                     <table>
                         <thead>
                             <tr>
                                 <th style="width: 55px;">#</th>
-                                <th style="width: 35%;">Branch Name</th>
-                                <th style="width: 45%;">Assigned Dispatcher</th>
-                                <th style="width: 20%;">Status</th>
+                                <th style="width: 30%;">Branch Name</th>
+                                <th style="width: 15%;">Truck Type</th>
+                                <th style="width: 32%;">Assigned Dispatcher</th>
+                                <th style="width: 18%;">Status</th>
                             </tr>
                         </thead>
                         <tbody id="recv-branches-tbody"></tbody>
@@ -425,7 +445,7 @@
 
                 <div class="inspector-card" style="margin-bottom: 20px;">
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                        <input type="text" id="new-category-name" placeholder="New category name..." style="flex: 1; min-width: 220px;">
+                        <input type="text" id="new-category-name" placeholder="New category" style="flex: 1; min-width: 220px;">
                         <input type="number" id="new-category-count" min="1" max="30" value="2" style="width: 110px;">
                         <button class="btn btn-purple" style="width: auto; padding: 10px 18px;" onclick="addCustomReceivingCategory()">+ Add Category</button>
                     </div>
@@ -443,6 +463,13 @@
                             <label>Branch Name</label>
                             <input type="text" id="recv-new-branch-input" placeholder="October 8">
                         </div>
+                        <div class="form-group">
+                            <label>Truck Type</label>
+                            <select id="recv-new-branch-truck">
+                                <option value="Jumbo">Jumbo</option>
+                                <option value="In Car">In Car</option>
+                            </select>
+                        </div>
                         <button class="btn btn-purple" onclick="addRecvCustomBranch()">Add Branch</button>
                     </div>
 
@@ -452,6 +479,7 @@
                                 <tr>
                                     <th style="width: 60px;">#</th>
                                     <th>Branch Name</th>
+                                    <th style="width: 130px;">Truck Type</th>
                                     <th style="width: 190px;">Order / Delete</th>
                                 </tr>
                             </thead>
@@ -559,7 +587,7 @@
 
                 <div class="toolbar">
                     <div class="search-box">
-                        <input type="text" id="search-input" placeholder="Ziad Darwin..." oninput="filterBranches()">
+                        <input type="text" id="search-input" placeholder="Ziad Darwin" oninput="filterBranches()">
                     </div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                         <button class="btn btn-warning" onclick="startNewPlan()">New Plan</button>
@@ -674,7 +702,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
                     <h3 style="font-size: 18px; color: var(--pink);">Historical Daily Records</h3>
                     <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                        <div class="search-box" style="width: 260px;"><input type="text" id="record-search-input" placeholder="2026-11-29..." oninput="filterRecords()"></div>
+                        <div class="search-box" style="width: 260px;"><input type="text" id="record-search-input" placeholder="2026-11-29" oninput="filterRecords()"></div>
                         <button class="btn btn-success" style="width: auto; padding: 8px 16px; font-size: 13px;" onclick="window.openReportModal()">Export Detailed Daily Excel (.xlsx)</button>
                     </div>
                 </div>
@@ -709,37 +737,73 @@
             night: { branchesList: [], teamMembers: [], allocations: {}, supportsAllocation: { snacks: [], chocolate: [], ambient: [] }, dailyRecords: [] }
         };
 
-        const ALL_THREE_SHIFTS_BRANCHES = [
-            "October 1", "October 2", "October 3", "October 4", "October 5", "October 6", "October 7",
-            "Sheikh Zayed 1", "Sheikh Zayed 2", "Sheikh Zayed 3", "Sheikh Zayed 4",
-            "Hadayek El Ahram 1",
-            "Haram 1", "Haram 2",
-            "Agouza 1",
-            "Dokki 1",
-            "Garden City 1",
-            "Maadi 1", "Maadi 2", "Maadi 3", "Maadi 4", "Maadi 5",
-            "Helwan 1",
-            "Mokattam 1", "Mokattam 2",
-            "Al Rehab 1", "Al Rehab 2",
-            "New Cairo 1",
-            "Heliopolis 1", "Heliopolis 2", "Heliopolis 3", "Heliopolis 4", "Heliopolis 5",
-            "Madinaty 1", "Madinaty 2",
-            "Obour 1", "Obour 2",
-            "Shorouk 1", "Shorouk 2", "Shorouk 3",
-            "Nasr City 1", "Nasr City 2", "Nasr City 3", "Nasr City 4",
-            "Sheraton 1",
-            "Nozha 1",
-            "Ein Shams 1",
-            "El Zaher 1",
-            "Shobra 1",
-            "Alexandria 1", "Alexandria 2", "Alexandria 3",
-            "Mansoura 1", "Mansoura 2",
-            "Port Said 1",
-            "Manial 1"
+        const SCHEDULE_BRANCHES_WITH_TRUCKS = [
+            { name: "Maadi FP #1", truck: "In Car" },
+            { name: "Heliopolis FP #1", truck: "In Car" },
+            { name: "Nasr City FP #4", truck: "In Car" },
+            { name: "Haram FP #1", truck: "Jumbo" },
+            { name: "Manial FP #1", truck: "Jumbo" },
+            { name: "Maadi FP #4", truck: "Jumbo" },
+            { name: "Ein Shams FP #1", truck: "In Car" },
+            { name: "Maadi FP #2", truck: "In Car" },
+            { name: "Nasr City FP #5", truck: "In Car" },
+            { name: "Nozha FP #1", truck: "Jumbo" },
+            { name: "Sheraton FP #1", truck: "Jumbo" },
+            { name: "Sheikh Zayed FP #3", truck: "Jumbo" },
+            { name: "6th of October FP #3", truck: "Jumbo" },
+            { name: "Heliopolis FP #2", truck: "In Car" },
+            { name: "Madinaty FP #1", truck: "Jumbo" },
+            { name: "Sheikh Zayed City FP #1", truck: "Jumbo" },
+            { name: "6th of October FP #2", truck: "Jumbo" },
+            { name: "Maadi FP #3", truck: "In Car" },
+            { name: "Heliopolis FP #3", truck: "In Car" },
+            { name: "Helwan FP #1", truck: "Jumbo" },
+            { name: "Maadi FP #5", truck: "In Car" },
+            { name: "Garden City FP #1", truck: "In Car" },
+            { name: "Alexandria FP #1", truck: "Jumbo" },
+            { name: "Alexandria FP #2", truck: "Jumbo" },
+            { name: "Alexandria FP #3", truck: "Jumbo" },
+            { name: "Mansoura FP #1", truck: "Jumbo" },
+            { name: "Mansoura FP #2", truck: "Jumbo" },
+            { name: "Port Said FP #1", truck: "In Car" },
+            { name: "Sheikh Zayed City FP #4", truck: "Jumbo" },
+            { name: "6th of October FP #6", truck: "Jumbo" },
+            { name: "Obour FP #2", truck: "In Car" },
+            { name: "Nasr City FP #2", truck: "In Car" },
+            { name: "New Cairo FP #4", truck: "Jumbo" },
+            { name: "Mokattam FP #2", truck: "Jumbo" },
+            { name: "Sahel FP #1 - Sidi Abdelrahman", truck: "Jumbo" },
+            { name: "Sahel FP #2 - Marassi", truck: "Jumbo" },
+            { name: "Shobra FP #1", truck: "In Car" },
+            { name: "El Zaher FP #1", truck: "In Car" },
+            { name: "Hadayek El Ahram FP #1", truck: "Jumbo" },
+            { name: "Nasr City FP #1", truck: "Jumbo" },
+            { name: "Agouza FP #1", truck: "Jumbo" },
+            { name: "New Cairo FP #5", truck: "Jumbo" },
+            { name: "Maadi FP #6", truck: "In Car" },
+            { name: "New Cairo FP #3", truck: "Jumbo" },
+            { name: "Shorouk FP #2", truck: "In Car" },
+            { name: "Heliopolis FP #5", truck: "In Car" },
+            { name: "Heliopolis FP #4", truck: "Jumbo" },
+            { name: "Al Rehab FP #1", truck: "Jumbo" },
+            { name: "New Cairo FP #2", truck: "Jumbo" },
+            { name: "New Cairo FP #6", truck: "In Car" },
+            { name: "Nasr City FP #3", truck: "Jumbo" },
+            { name: "New Cairo FP #1", truck: "In Car" },
+            { name: "Shorouk FP #3", truck: "Jumbo" },
+            { name: "Shorouk FP #1", truck: "In Car" },
+            { name: "Madinaty FP #2", truck: "Jumbo" },
+            { name: "Al Rehab FP #2", truck: "Jumbo" },
+            { name: "Mokattam FP #1", truck: "Jumbo" },
+            { name: "6th of October FP #5", truck: "Jumbo" },
+            { name: "6th of October FP #1", truck: "Jumbo" },
+            { name: "New Cairo FP #7", truck: "In Car" },
+            { name: "Nasr City FP #7", truck: "In Car" },
+            { name: "Dokki FP #1", truck: "Jumbo" }
         ];
 
         const DEFAULT_RECEIVING_CATEGORIES = [
-            { id: "choco_wh", name: "Chocolate Warehouse", requiredCount: 2, members: [] },
+            { id: "chocolate_warehouse", name: "Chocolate Warehouse", requiredCount: 2, members: [] },
             { id: "soda", name: "Soda", requiredCount: 2, members: [] },
             { id: "milk", name: "Milk", requiredCount: 2, members: [] },
             { id: "juice", name: "Juice", requiredCount: 2, members: [] },
@@ -761,7 +825,7 @@
         let receivingState = {
             dispatchTeam: [],
             receivingTeam: [],
-            branchesList: [...ALL_THREE_SHIFTS_BRANCHES],
+            branchesList: JSON.parse(JSON.stringify(SCHEDULE_BRANCHES_WITH_TRUCKS)),
             branchAssignments: {},
             categories: JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES)),
             dispatchRecords: [],
@@ -772,6 +836,27 @@
         let isLocalAction = false;
         let isRecvLocalAction = false;
         let liveActiveUsers = {};
+
+        function getFixedTruckType(branchName) {
+            const found = SCHEDULE_BRANCHES_WITH_TRUCKS.find(b => b.name === branchName);
+            return found ? found.truck : null;
+        }
+
+        function normalizeBranchEntries(rawList) {
+            if(!rawList) return JSON.parse(JSON.stringify(SCHEDULE_BRANCHES_WITH_TRUCKS));
+            const arr = Array.isArray(rawList) ? rawList : Object.values(rawList);
+            if(arr.length === 0) return JSON.parse(JSON.stringify(SCHEDULE_BRANCHES_WITH_TRUCKS));
+            return arr.map(item => {
+                if(typeof item === 'string') {
+                    return { name: item, truck: getFixedTruckType(item) || "Jumbo" };
+                }
+                const fixed = getFixedTruckType(item.name);
+                return {
+                    name: item.name,
+                    truck: fixed || item.truck || "Jumbo"
+                };
+            });
+        }
 
         function initGlobalMetaSync() {
             const metaRef = window.fbRef(window.fbDB, 'shifts_stable_v1_meta/');
@@ -826,7 +911,7 @@
 
             if(globalShiftsMeta.receiving && globalShiftsMeta.receiving.pass === val) {
                 if(!globalShiftsMeta.receiving.enabled) {
-                    alert("Receiving section is currently disabled by Admin.");
+                    alert("Disabled");
                     return;
                 }
                 document.getElementById('login-screen').style.display = 'none';
@@ -845,7 +930,7 @@
 
             if(foundShift) {
                 if(!globalShiftsMeta[foundShift].enabled) {
-                    alert("This shift is currently disabled by Admin.");
+                    alert("Disabled");
                     return;
                 }
                 activeShiftKey = foundShift;
@@ -879,7 +964,6 @@
             return Object.values(val);
         }
 
-        /* ================= SEPARATED RECEIVING & DISPATCHING LOGIC ================= */
         function switchRecvTab(tabName, btn) {
             document.querySelectorAll('.recv-tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn.bf-tab').forEach(el => el.classList.remove('active'));
@@ -892,15 +976,14 @@
         window.switchRecvTab = switchRecvTab;
 
         function initReceivingRealtimeSync() {
-            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v1/');
+            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v2/');
             window.fbOnValue(recvRef, (snapshot) => {
                 if(isRecvLocalAction) return;
                 const data = snapshot.val();
                 if(data) {
                     receivingState.dispatchTeam = normalizeArray(data.dispatchTeam);
                     receivingState.receivingTeam = normalizeArray(data.receivingTeam);
-                    const cloudBranches = normalizeArray(data.branchesList);
-                    receivingState.branchesList = cloudBranches.length > 0 ? cloudBranches : [...ALL_THREE_SHIFTS_BRANCHES];
+                    receivingState.branchesList = normalizeBranchEntries(data.branchesList);
                     receivingState.branchAssignments = data.branchAssignments || {};
                     const cloudCats = normalizeArray(data.categories);
                     receivingState.categories = cloudCats.length > 0 ? cloudCats.map(c => ({ ...c, members: normalizeArray(c.members) })) : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
@@ -913,7 +996,7 @@
 
         function saveReceivingToCloud() {
             isRecvLocalAction = true;
-            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v1/'), receivingState).then(() => {
+            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v2/'), receivingState).then(() => {
                 setTimeout(() => { isRecvLocalAction = false; }, 350);
             });
         }
@@ -930,9 +1013,11 @@
 
         function addRecvCustomBranch() {
             const input = document.getElementById('recv-new-branch-input');
+            const truckSelect = document.getElementById('recv-new-branch-truck');
             const name = input.value.trim();
+            const truck = truckSelect ? truckSelect.value : "Jumbo";
             if(!name) return;
-            receivingState.branchesList.push(name);
+            receivingState.branchesList.push({ name, truck });
             input.value = '';
             saveReceivingToCloud();
             renderReceivingBranchesTable();
@@ -941,7 +1026,8 @@
         window.addRecvCustomBranch = addRecvCustomBranch;
 
         function deleteRecvCustomBranch(idx) {
-            const branchName = receivingState.branchesList[idx];
+            const entry = receivingState.branchesList[idx];
+            const branchName = entry ? entry.name : null;
             receivingState.branchesList.splice(idx, 1);
             if(branchName && receivingState.branchAssignments) {
                 delete receivingState.branchAssignments[branchName];
@@ -978,25 +1064,32 @@
         function renderRecvBranchesOrderTable() {
             const tbody = document.getElementById('recv-branches-order-tbody');
             if(!tbody) return;
-            tbody.innerHTML = receivingState.branchesList.map((br, i) => `
-                <tr>
-                    <td>${i + 1}</td>
-                    <td><strong>${br}</strong></td>
-                    <td>
-                        <div style="display: flex; gap: 6px;">
-                            <button class="btn" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="moveRecvBranchUp(${i})">Up</button>
-                            <button class="btn" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="moveRecvBranchDown(${i})">Down</button>
-                            <button class="btn btn-danger" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="deleteRecvCustomBranch(${i})">Delete</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = receivingState.branchesList.map((entry, i) => {
+                const isJumbo = entry.truck === "Jumbo";
+                const pill = isJumbo
+                    ? `<span class="truck-pill truck-jumbo">Jumbo</span>`
+                    : `<span class="truck-pill truck-incar">In Car</span>`;
+                return `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${entry.name}</strong></td>
+                        <td>${pill}</td>
+                        <td>
+                            <div style="display: flex; gap: 6px;">
+                                <button class="btn" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="moveRecvBranchUp(${i})">Up</button>
+                                <button class="btn" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="moveRecvBranchDown(${i})">Down</button>
+                                <button class="btn btn-danger" style="padding: 4px 10px; font-size: 12px; width: auto;" onclick="deleteRecvCustomBranch(${i})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function getDispatchAssignmentCounts() {
             let counts = {};
-            receivingState.branchesList.forEach(branch => {
-                const rep = receivingState.branchAssignments[branch] || '';
+            receivingState.branchesList.forEach(entry => {
+                const rep = receivingState.branchAssignments[entry.name] || '';
                 if(rep && rep !== '' && rep !== 'Without Dispatcher') {
                     counts[rep] = (counts[rep] || 0) + 1;
                 }
@@ -1052,14 +1145,19 @@
             let outputHtml = '';
             matchedNames.forEach(repName => {
                 let todayBranches = [];
-                receivingState.branchesList.forEach(br => {
-                    if(receivingState.branchAssignments[br] === repName) todayBranches.push(br);
+                receivingState.branchesList.forEach(entry => {
+                    if(receivingState.branchAssignments[entry.name] === repName) {
+                        todayBranches.push(`${entry.name} (${entry.truck})`);
+                    }
                 });
 
                 let yesterdayBranches = [];
                 if(yesterdayRec && yesterdayRec.branchAssignments) {
                     Object.entries(yesterdayRec.branchAssignments).forEach(([br, assignedRep]) => {
-                        if(assignedRep === repName) yesterdayBranches.push(br);
+                        if(assignedRep === repName) {
+                            const tType = getFixedTruckType(br);
+                            yesterdayBranches.push(tType ? `${br} (${tType})` : br);
+                        }
                     });
                 }
 
@@ -1106,7 +1204,9 @@
                 if(cnt >= 2) multiCount++;
             });
 
-            receivingState.branchesList.forEach((branch, idx) => {
+            receivingState.branchesList.forEach((entry, idx) => {
+                const branch = entry.name;
+                const truck = entry.truck;
                 const assignedRep = receivingState.branchAssignments[branch] || '';
                 if(assignedRep && assignedRep !== '') assignedCount++;
 
@@ -1114,7 +1214,7 @@
                 const isOnce = repCount === 1;
                 const isMulti = repCount >= 2;
 
-                if(query && !branch.toLowerCase().includes(query) && !assignedRep.toLowerCase().includes(query)) {
+                if(query && !branch.toLowerCase().includes(query) && !truck.toLowerCase().includes(query) && !assignedRep.toLowerCase().includes(query)) {
                     return;
                 }
 
@@ -1134,6 +1234,10 @@
                     badgeHtml = `<span style="color: var(--text-muted); font-size: 12px;">Without Dispatcher</span>`;
                 }
 
+                const truckBadge = truck === "Jumbo"
+                    ? `<span class="truck-pill truck-jumbo">Jumbo</span>`
+                    : `<span class="truck-pill truck-incar">In Car</span>`;
+
                 let optionsHtml = '<option value="">-- Select Dispatcher --</option>';
                 optionsHtml += `<option value="Without Dispatcher" ${assignedRep === 'Without Dispatcher' ? 'selected' : ''}>Without Dispatcher</option>`;
                 receivingState.dispatchTeam.forEach(m => {
@@ -1145,6 +1249,7 @@
                     <tr class="${rowClass}">
                         <td>${idx + 1}</td>
                         <td><strong>${branch}</strong></td>
+                        <td>${truckBadge}</td>
                         <td>
                             <select class="${selectClass}" onchange="updateReceivingBranchAssignment('${branch.replace(/'/g, "\\'")}', this.value)">
                                 ${optionsHtml}
@@ -1444,10 +1549,12 @@
                     branchAssignments: receivingState.branchAssignments
                 };
 
-            const rows = (source.branchesList || []).map((br, i) => ({
+            const list = normalizeBranchEntries(source.branchesList);
+            const rows = list.map((entry, i) => ({
                 "#": i + 1,
-                "Branch": br,
-                "Dispatcher": (source.branchAssignments && source.branchAssignments[br]) || "Unassigned"
+                "Branch": entry.name,
+                "Truck Type": entry.truck,
+                "Dispatcher": (source.branchAssignments && source.branchAssignments[entry.name]) || "Unassigned"
             }));
 
             const wb = XLSX.utils.book_new();
@@ -1485,7 +1592,6 @@
         }
         window.exportReceivingOnlyExcel = exportReceivingOnlyExcel;
 
-        /* ================= EXISTING MARKET PLAN LOGIC ================= */
         function initFirebaseRealtimeSyncForShift() {
             const dbRef = window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`);
             window.fbOnValue(dbRef, (snapshot) => {
