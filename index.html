@@ -177,20 +177,23 @@
         }
         select:focus, input:focus { border-color: var(--pink); box-shadow: 0 0 0 2px rgba(236,72,153,0.2); }
 
-        select.assigned-once {
+        /* Yellow for 1x assigned, Green for 2x+ assigned */
+        select.assigned-once,
+        .support-item-row select.assigned-once {
             background-color: #eab308 !important;
             border: 2px solid #facc15 !important;
             color: #090d16 !important;
             font-weight: 900 !important;
         }
-        select.assigned-multi {
+        select.assigned-multi,
+        .support-item-row select.assigned-multi {
             background-color: #10b981 !important;
             border: 2px solid #34d399 !important;
             color: #090d16 !important;
             font-weight: 900 !important;
         }
-        tr.row-once { background-color: rgba(234, 179, 8, 0.22) !important; }
-        tr.row-multi { background-color: rgba(16, 185, 129, 0.24) !important; }
+        tr.row-once { background-color: rgba(234, 179, 8, 0.24) !important; }
+        tr.row-multi { background-color: rgba(16, 185, 129, 0.26) !important; }
 
         .truck-pill {
             display: inline-block;
@@ -1393,12 +1396,28 @@
         }
         window.updateReceivingBranchAssignment = updateReceivingBranchAssignment;
 
+        function getReceivingReviewerCounts() {
+            let counts = {};
+            receivingState.categories.forEach(cat => {
+                const req = Math.max(1, parseInt(cat.requiredCount) || 1);
+                const membersList = normalizeArray(cat.members);
+                for(let s = 0; s < req; s++) {
+                    const rev = membersList[s] || '';
+                    if(rev && rev !== '') {
+                        counts[rev] = (counts[rev] || 0) + 1;
+                    }
+                }
+            });
+            return counts;
+        }
+
         function renderReceivingCategoriesGrid() {
             const grid = document.getElementById('receiving-categories-grid');
             if(!grid) return;
             grid.innerHTML = '';
 
             let totalSlots = 0;
+            const revCounts = getReceivingReviewerCounts();
 
             receivingState.categories.forEach((cat, catIdx) => {
                 const reqCount = Math.max(1, parseInt(cat.requiredCount) || 1);
@@ -1408,6 +1427,9 @@
                 let rowsHtml = '';
                 for(let slotIdx = 0; slotIdx < reqCount; slotIdx++) {
                     const currentVal = membersList[slotIdx] || '';
+                    const rCnt = currentVal ? (revCounts[currentVal] || 0) : 0;
+                    const slotColorClass = rCnt >= 2 ? 'assigned-multi' : (rCnt === 1 ? 'assigned-once' : '');
+
                     let options = '<option value="">-- Select Reviewer --</option>';
                     receivingState.receivingTeam.forEach(m => {
                         const label = m.hr ? `${m.name} (${m.hr})` : m.name;
@@ -1416,7 +1438,7 @@
                     rowsHtml += `
                         <div class="support-item-row">
                             <span style="font-size: 12px; color: var(--text-muted); min-width: 24px;">#${slotIdx + 1}</span>
-                            <select onchange="updateCategorySlot(${catIdx}, ${slotIdx}, this.value)">
+                            <select class="${slotColorClass}" onchange="updateCategorySlot(${catIdx}, ${slotIdx}, this.value)">
                                 ${options}
                             </select>
                         </div>
@@ -1479,6 +1501,7 @@
             }
             receivingState.categories[catIdx].members[slotIdx] = val;
             saveReceivingToCloud();
+            renderReceivingCategoriesGrid();
         }
         window.updateCategorySlot = updateCategorySlot;
 
@@ -1586,6 +1609,17 @@
         }
         window.saveDispatchRecord = saveDispatchRecord;
 
+        function loadDispatchRecord(idx) {
+            const rec = receivingState.dispatchRecords?.[idx];
+            if(!rec) return;
+            receivingState.branchesList = normalizeBranchEntries(rec.branchesList || receivingState.branchesList);
+            receivingState.branchAssignments = JSON.parse(JSON.stringify(rec.branchAssignments || {}));
+            saveReceivingToCloud();
+            switchRecvTab('dispatch', document.querySelector('.tab-btn.bf-tab'));
+            renderReceivingUI();
+        }
+        window.loadDispatchRecord = loadDispatchRecord;
+
         function saveReceivingOnlyRecord() {
             const now = new Date();
             const todayIso = now.toISOString().split('T')[0];
@@ -1607,6 +1641,25 @@
         }
         window.saveReceivingOnlyRecord = saveReceivingOnlyRecord;
 
+        function loadReceivingRecord(idx) {
+            const rec = receivingState.receivingRecords?.[idx];
+            if(!rec) return;
+            const loadedCats = normalizeArray(rec.categories);
+            if(loadedCats.length > 0) {
+                receivingState.categories = loadedCats.map(c => ({
+                    id: c.id || ('cat_' + Math.random().toString(36).slice(2)),
+                    name: c.name || "Category",
+                    requiredCount: Math.max(1, parseInt(c.requiredCount) || 1),
+                    members: normalizeArray(c.members).map(x => x || "")
+                }));
+            }
+            saveReceivingToCloud();
+            const tabs = document.querySelectorAll('.tab-btn.bf-tab');
+            switchRecvTab('receiving', tabs[1] || tabs[0]);
+            renderReceivingCategoriesGrid();
+        }
+        window.loadReceivingRecord = loadReceivingRecord;
+
         function renderSeparatedRecords() {
             const dContainer = document.getElementById('dispatch-records-list');
             const rContainer = document.getElementById('receiving-records-list');
@@ -1622,6 +1675,7 @@
                                 <p style="color: var(--text-muted); font-size: 12px;">${rec.savedAt || ''}</p>
                             </div>
                             <div style="display: flex; gap: 8px;">
+                                <button class="btn" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="loadDispatchRecord(${idx})">Load</button>
                                 <button class="btn btn-success" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="exportDispatchExcel(${idx})">Excel</button>
                                 <button class="btn btn-danger" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="deleteSeparatedRecord('dispatch', ${idx})">Delete</button>
                             </div>
@@ -1640,6 +1694,7 @@
                                 <p style="color: var(--text-muted); font-size: 12px;">${rec.savedAt || ''}</p>
                             </div>
                             <div style="display: flex; gap: 8px;">
+                                <button class="btn" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="loadReceivingRecord(${idx})">Load</button>
                                 <button class="btn btn-success" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="exportReceivingOnlyExcel(${idx})">Excel</button>
                                 <button class="btn btn-danger" style="padding: 7px 14px; font-size: 12px; width: auto;" onclick="deleteSeparatedRecord('receiving', ${idx})">Delete</button>
                             </div>
@@ -1949,6 +2004,25 @@
         }
         window.deleteBranch = deleteBranch;
 
+        function getShiftCombinedCounts(cur) {
+            let counts = {};
+            const alloc = cur.allocations || {};
+            Object.values(alloc).forEach(rep => {
+                if(rep && rep !== "" && rep !== "Without Dispatcher") {
+                    counts[rep] = (counts[rep] || 0) + 1;
+                }
+            });
+            const sup = cur.supportsAllocation || {};
+            ['snacks', 'chocolate', 'ambient'].forEach(cat => {
+                normalizeArray(sup[cat]).forEach(person => {
+                    if(person && person !== "") {
+                        counts[person] = (counts[person] || 0) + 1;
+                    }
+                });
+            });
+            return counts;
+        }
+
         function addSupportItem(category) {
             let cur = shiftData[activeShiftKey];
             if(!cur.supportsAllocation) cur.supportsAllocation = { snacks: [], chocolate: [], ambient: [] };
@@ -1956,6 +2030,7 @@
             cur.supportsAllocation[category].push("");
             saveShiftToCloud();
             renderSupportsUI();
+            renderBranches();
         }
         window.addSupportItem = addSupportItem;
 
@@ -1964,6 +2039,8 @@
             if(!cur.supportsAllocation) cur.supportsAllocation = { snacks: [], chocolate: [], ambient: [] };
             cur.supportsAllocation[category][index] = val;
             saveShiftToCloud();
+            renderSupportsUI();
+            renderBranches();
         }
         window.updateSupportItem = updateSupportItem;
 
@@ -1973,12 +2050,14 @@
             cur.supportsAllocation[category].splice(index, 1);
             saveShiftToCloud();
             renderSupportsUI();
+            renderBranches();
         }
         window.removeSupportItem = removeSupportItem;
 
         function renderSupportsUI() {
             let cur = shiftData[activeShiftKey];
             if(!cur.supportsAllocation) cur.supportsAllocation = { snacks: [], chocolate: [], ambient: [] };
+            const counts = getShiftCombinedCounts(cur);
             
             ['snacks', 'chocolate', 'ambient'].forEach(cat => {
                 const container = document.getElementById(`${cat}-list-container`);
@@ -1992,6 +2071,9 @@
                 }
 
                 list.forEach((personName, idx) => {
+                    const pCnt = personName ? (counts[personName] || 0) : 0;
+                    const colorClass = pCnt >= 2 ? 'assigned-multi' : (pCnt === 1 ? 'assigned-once' : '');
+
                     let optionsHTML = '<option value="">-- Select --</option>';
                     if(cur.teamMembers) {
                         cur.teamMembers.forEach(m => {
@@ -2003,7 +2085,7 @@
                     container.innerHTML += `
                         <div class="support-item-row">
                             <div style="flex: 1;">
-                                <select onchange="updateSupportItem('${cat}', ${idx}, this.value)">
+                                <select class="${colorClass}" onchange="updateSupportItem('${cat}', ${idx}, this.value)">
                                     ${optionsHTML}
                                 </select>
                             </div>
@@ -2030,13 +2112,7 @@
                 return;
             }
 
-            let repCounts = {};
-            cur.branchesList.forEach(branch => {
-                const rep = cur.allocations[branch] || '';
-                if(rep && rep !== "" && rep !== "Without Dispatcher") {
-                    repCounts[rep] = (repCounts[rep] || 0) + 1;
-                }
-            });
+            const repCounts = getShiftCombinedCounts(cur);
 
             let coveredCount = 0;
             let onceCount = 0;
@@ -2096,6 +2172,7 @@
             }
             saveShiftToCloud();
             renderBranches();
+            renderSupportsUI();
         }
         window.updateAllocation = updateAllocation;
 
@@ -2139,6 +2216,24 @@
         }
         window.saveDailyRecord = saveDailyRecord;
 
+        function loadDailyRecord(idx) {
+            let cur = shiftData[activeShiftKey];
+            const recordsList = normalizeArray(cur.dailyRecords);
+            const rec = recordsList[idx];
+            if(!rec) return;
+            if(rec.branchesList) cur.branchesList = normalizeArray(rec.branchesList);
+            cur.allocations = JSON.parse(JSON.stringify(rec.allocations || {}));
+            cur.supportsAllocation = {
+                snacks: normalizeArray(rec.supports?.snacks),
+                chocolate: normalizeArray(rec.supports?.chocolate),
+                ambient: normalizeArray(rec.supports?.ambient)
+            };
+            saveShiftToCloud();
+            switchTab('allocation', document.querySelector('.tab-btn'));
+            initAppUI();
+        }
+        window.loadDailyRecord = loadDailyRecord;
+
         function renderRecords() {
             let cur = shiftData[activeShiftKey];
             const container = document.getElementById('records-container');
@@ -2163,6 +2258,7 @@
                             <p style="color: var(--text-muted); font-size: 13px;">${rec.savedAt || ''}</p>
                         </div>
                         <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="loadDailyRecord(${originalIndex})">Load</button>
                             <button class="btn" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="viewRecordSnapshot(${originalIndex})">View</button>
                             <button class="btn btn-danger" style="padding: 8px 16px; font-size: 13px; width: auto;" onclick="deleteRecord(${originalIndex})">Delete</button>
                         </div>
