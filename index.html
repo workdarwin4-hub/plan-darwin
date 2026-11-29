@@ -887,8 +887,7 @@
         };
 
         let adminPass = "darwin101";
-        let isLocalAction = false;
-        let isRecvLocalAction = false;
+        let pendingSaveQueue = 0;
         let liveActiveUsers = {};
 
         function normalizeTruckType(t) {
@@ -900,6 +899,10 @@
             return "Jumbo";
         }
 
+        function isSahelBranch(name) {
+            return String(name || "").toLowerCase().includes("sahel");
+        }
+
         function getFixedTruckType(branchName) {
             const found = SCHEDULE_BRANCHES_WITH_TRUCKS.find(b => b.name === branchName);
             return found ? found.truck : null;
@@ -909,19 +912,49 @@
             if(!rawList) return JSON.parse(JSON.stringify(SCHEDULE_BRANCHES_WITH_TRUCKS));
             const arr = Array.isArray(rawList) ? rawList : Object.values(rawList);
             if(arr.length === 0) return JSON.parse(JSON.stringify(SCHEDULE_BRANCHES_WITH_TRUCKS));
-            return arr.map(item => {
-                if(typeof item === 'string') {
-                    return { name: item, truck: getFixedTruckType(item) || "Jumbo" };
-                }
-                const fixed = getFixedTruckType(item.name);
-                return {
-                    name: item.name,
-                    truck: fixed || normalizeTruckType(item.truck)
-                };
-            });
+            return arr
+                .map(item => {
+                    if(typeof item === 'string') {
+                        return { name: item, truck: getFixedTruckType(item) || "Jumbo" };
+                    }
+                    const fixed = getFixedTruckType(item.name);
+                    return {
+                        name: item.name,
+                        truck: fixed || normalizeTruckType(item.truck)
+                    };
+                })
+                .filter(entry => !isSahelBranch(entry.name));
+        }
+
+        function normalizeTeamList(raw) {
+            if(!raw) return [];
+            const arr = Array.isArray(raw) ? raw : Object.values(raw);
+            return arr.filter(m => m && String(m.name || "").trim() !== "").map(m => ({
+                name: String(m.name).trim(),
+                hr: m.hr !== undefined && m.hr !== null ? String(m.hr).trim() : ""
+            }));
+        }
+
+        function saveLocalCache(key, obj) {
+            try {
+                localStorage.setItem(key, JSON.stringify(obj));
+            } catch(e) {}
+        }
+
+        function loadLocalCache(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch(e) {
+                return null;
+            }
         }
 
         function initGlobalMetaSync() {
+            const cachedMeta = loadLocalCache('cache_global_meta_v1');
+            if(cachedMeta) {
+                globalShiftsMeta = { ...globalShiftsMeta, ...cachedMeta };
+            }
             const metaRef = window.fbRef(window.fbDB, 'shifts_stable_v1_meta/');
             window.fbOnValue(metaRef, (snapshot) => {
                 const data = snapshot.val();
@@ -930,6 +963,7 @@
                     if(!globalShiftsMeta.receiving) {
                         globalShiftsMeta.receiving = { pass: "zee101", enabled: true, title: "Breadfast Receiving" };
                     }
+                    saveLocalCache('cache_global_meta_v1', globalShiftsMeta);
                 } else {
                     window.fbSet(metaRef, globalShiftsMeta);
                 }
@@ -1038,30 +1072,56 @@
         }
         window.switchRecvTab = switchRecvTab;
 
+        function applyReceivingPayload(data) {
+            if(!data) return;
+            receivingState.dispatchTeam = normalizeTeamList(data.dispatchTeam);
+            receivingState.receivingTeam = normalizeTeamList(data.receivingTeam);
+            receivingState.branchesList = normalizeBranchEntries(data.branchesList);
+            receivingState.branchAssignments = data.branchAssignments || {};
+            const cloudCats = normalizeArray(data.categories);
+            receivingState.categories = cloudCats.length > 0
+                ? cloudCats.map(c => ({
+                    id: c.id || ('cat_' + Math.random().toString(36).slice(2)),
+                    name: c.name || "Category",
+                    requiredCount: Math.max(1, parseInt(c.requiredCount) || 1),
+                    members: normalizeArray(c.members).map(x => x || "")
+                }))
+                : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
+            receivingState.dispatchRecords = normalizeArray(data.dispatchRecords);
+            receivingState.receivingRecords = normalizeArray(data.receivingRecords);
+        }
+
         function initReceivingRealtimeSync() {
-            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v3/');
+            const cached = loadLocalCache('cache_breadfast_receiving_v4');
+            if(cached) {
+                applyReceivingPayload(cached);
+                renderReceivingUI();
+            }
+
+            const recvRef = window.fbRef(window.fbDB, 'breadfast_receiving_v4/');
             window.fbOnValue(recvRef, (snapshot) => {
-                if(isRecvLocalAction) return;
+                if(pendingSaveQueue > 0) return;
                 const data = snapshot.val();
                 if(data) {
-                    receivingState.dispatchTeam = normalizeArray(data.dispatchTeam);
-                    receivingState.receivingTeam = normalizeArray(data.receivingTeam);
-                    receivingState.branchesList = normalizeBranchEntries(data.branchesList);
-                    receivingState.branchAssignments = data.branchAssignments || {};
-                    const cloudCats = normalizeArray(data.categories);
-                    receivingState.categories = cloudCats.length > 0 ? cloudCats.map(c => ({ ...c, members: normalizeArray(c.members) })) : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
-                    receivingState.dispatchRecords = normalizeArray(data.dispatchRecords);
-                    receivingState.receivingRecords = normalizeArray(data.receivingRecords);
+                    applyReceivingPayload(data);
+                    saveLocalCache('cache_breadfast_receiving_v4', receivingState);
+                } else if(!cached) {
+                    saveReceivingToCloud();
                 }
                 renderReceivingUI();
             });
         }
 
         function saveReceivingToCloud() {
-            isRecvLocalAction = true;
-            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v3/'), receivingState).then(() => {
-                setTimeout(() => { isRecvLocalAction = false; }, 350);
-            });
+            saveLocalCache('cache_breadfast_receiving_v4', receivingState);
+            pendingSaveQueue++;
+            return window.fbSet(window.fbRef(window.fbDB, 'breadfast_receiving_v4/'), receivingState)
+                .catch(err => console.error(err))
+                .finally(() => {
+                    setTimeout(() => {
+                        pendingSaveQueue = Math.max(0, pendingSaveQueue - 1);
+                    }, 250);
+                });
         }
 
         function renderReceivingUI() {
@@ -1083,8 +1143,7 @@
             receivingState.branchesList.push({ name, truck });
             input.value = '';
             saveReceivingToCloud();
-            renderReceivingBranchesTable();
-            renderRecvBranchesOrderTable();
+            renderReceivingUI();
         }
         window.addRecvCustomBranch = addRecvCustomBranch;
 
@@ -1096,9 +1155,7 @@
                 delete receivingState.branchAssignments[branchName];
             }
             saveReceivingToCloud();
-            renderReceivingBranchesTable();
-            renderRecvBranchesOrderTable();
-            renderDispatcherInspector();
+            renderReceivingUI();
         }
         window.deleteRecvCustomBranch = deleteRecvCustomBranch;
 
@@ -1108,8 +1165,7 @@
             receivingState.branchesList[idx] = receivingState.branchesList[idx - 1];
             receivingState.branchesList[idx - 1] = tmp;
             saveReceivingToCloud();
-            renderReceivingBranchesTable();
-            renderRecvBranchesOrderTable();
+            renderReceivingUI();
         }
         window.moveRecvBranchUp = moveRecvBranchUp;
 
@@ -1119,8 +1175,7 @@
             receivingState.branchesList[idx] = receivingState.branchesList[idx + 1];
             receivingState.branchesList[idx + 1] = tmp;
             saveReceivingToCloud();
-            renderReceivingBranchesTable();
-            renderRecvBranchesOrderTable();
+            renderReceivingUI();
         }
         window.moveRecvBranchDown = moveRecvBranchDown;
 
@@ -1346,9 +1401,9 @@
             let totalSlots = 0;
 
             receivingState.categories.forEach((cat, catIdx) => {
-                const reqCount = parseInt(cat.requiredCount) || 1;
+                const reqCount = Math.max(1, parseInt(cat.requiredCount) || 1);
                 totalSlots += reqCount;
-                const membersList = cat.members || [];
+                const membersList = normalizeArray(cat.members);
 
                 let rowsHtml = '';
                 for(let slotIdx = 0; slotIdx < reqCount; slotIdx++) {
@@ -1401,7 +1456,7 @@
                 id: 'cat_' + Date.now(),
                 name,
                 requiredCount: count,
-                members: []
+                members: Array(count).fill("")
             });
             nameInput.value = '';
             countInput.value = '2';
@@ -1419,7 +1474,9 @@
         window.updateCategoryRequiredCount = updateCategoryRequiredCount;
 
         function updateCategorySlot(catIdx, slotIdx, val) {
-            if(!receivingState.categories[catIdx].members) receivingState.categories[catIdx].members = [];
+            if(!Array.isArray(receivingState.categories[catIdx].members)) {
+                receivingState.categories[catIdx].members = [];
+            }
             receivingState.categories[catIdx].members[slotIdx] = val;
             saveReceivingToCloud();
         }
@@ -1695,35 +1752,56 @@
         }
         window.exportReceivingImage = exportReceivingImage;
 
+        function applyShiftPayload(key, data) {
+            if(!data) return;
+            if(data.branchesList !== undefined) shiftData[key].branchesList = normalizeArray(data.branchesList);
+            if(data.teamMembers !== undefined) shiftData[key].teamMembers = normalizeTeamList(data.teamMembers);
+            if(data.allocations !== undefined) shiftData[key].allocations = data.allocations || {};
+            if(data.supportsAllocation !== undefined) {
+                shiftData[key].supportsAllocation = {
+                    snacks: normalizeArray(data.supportsAllocation.snacks).map(x => x || ""),
+                    chocolate: normalizeArray(data.supportsAllocation.chocolate).map(x => x || ""),
+                    ambient: normalizeArray(data.supportsAllocation.ambient).map(x => x || "")
+                };
+            }
+            if(data.dailyRecords !== undefined) {
+                shiftData[key].dailyRecords = normalizeArray(data.dailyRecords);
+            }
+        }
+
         function initFirebaseRealtimeSyncForShift() {
+            const cacheKey = `cache_shift_data_v2_${activeShiftKey}`;
+            const cached = loadLocalCache(cacheKey);
+            if(cached) {
+                applyShiftPayload(activeShiftKey, cached);
+                initAppUI();
+            }
+
             const dbRef = window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`);
             window.fbOnValue(dbRef, (snapshot) => {
-                if(isLocalAction) return;
+                if(pendingSaveQueue > 0) return;
                 const data = snapshot.val();
                 if(data) {
-                    if(data.branchesList !== undefined) shiftData[activeShiftKey].branchesList = normalizeArray(data.branchesList);
-                    if(data.teamMembers) shiftData[activeShiftKey].teamMembers = normalizeArray(data.teamMembers);
-                    if(data.allocations !== undefined) shiftData[activeShiftKey].allocations = data.allocations || {};
-                    if(data.supportsAllocation !== undefined) {
-                        shiftData[activeShiftKey].supportsAllocation = {
-                            snacks: normalizeArray(data.supportsAllocation.snacks),
-                            chocolate: normalizeArray(data.supportsAllocation.chocolate),
-                            ambient: normalizeArray(data.supportsAllocation.ambient)
-                        };
-                    }
-                    if(data.dailyRecords) {
-                        shiftData[activeShiftKey].dailyRecords = normalizeArray(data.dailyRecords);
-                    }
+                    applyShiftPayload(activeShiftKey, data);
+                    saveLocalCache(cacheKey, shiftData[activeShiftKey]);
+                } else if(!cached) {
+                    saveShiftToCloud();
                 }
                 initAppUI();
             });
         }
 
         function saveShiftToCloud() {
-            isLocalAction = true;
-            return window.fbSet(window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`), shiftData[activeShiftKey]).then(() => {
-                setTimeout(() => { isLocalAction = false; }, 350);
-            });
+            const cacheKey = `cache_shift_data_v2_${activeShiftKey}`;
+            saveLocalCache(cacheKey, shiftData[activeShiftKey]);
+            pendingSaveQueue++;
+            return window.fbSet(window.fbRef(window.fbDB, `shifts_stable_v1_data/${activeShiftKey}/`), shiftData[activeShiftKey])
+                .catch(err => console.error(err))
+                .finally(() => {
+                    setTimeout(() => {
+                        pendingSaveQueue = Math.max(0, pendingSaveQueue - 1);
+                    }, 250);
+                });
         }
 
         function switchTab(tabId, btn) {
@@ -1805,7 +1883,7 @@
         function addTeamMember() {
             const name = document.getElementById('new-name').value.trim();
             const hr = document.getElementById('new-hr').value.trim();
-            if(!name || !hr) return;
+            if(!name) return;
             shiftData[activeShiftKey].teamMembers.push({ name, hr });
             document.getElementById('new-name').value = '';
             document.getElementById('new-hr').value = '';
@@ -2217,6 +2295,7 @@
             if(!globalShiftsMeta[key]) globalShiftsMeta[key] = { title: key };
             globalShiftsMeta[key].pass = newPass;
             globalShiftsMeta[key].enabled = newEn;
+            saveLocalCache('cache_global_meta_v1', globalShiftsMeta);
             
             window.fbSet(window.fbRef(window.fbDB, 'shifts_stable_v1_meta/'), globalShiftsMeta).then(() => {
                 alert("Saved");
