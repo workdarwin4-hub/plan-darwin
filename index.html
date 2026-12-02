@@ -388,13 +388,13 @@
                     <div class="section-title purple" style="margin-bottom: 6px;">Dispatcher Inspector</div>
                     <div class="inspector-grid">
                         <div style="display: flex; flex-direction: column; gap: 10px;">
-                            <input type="text" id="inspector-search-input" placeholder="Ziad Darwin" oninput="renderDispatcherInspector()">
+                            <input type="text" id="inspector-search-input" placeholder="Search dispatcher..." oninput="renderDispatcherInspector()">
                             <select id="inspector-select" onchange="document.getElementById('inspector-search-input').value = this.value; renderDispatcherInspector();">
                                 <option value="">-- Select Dispatcher --</option>
                             </select>
                         </div>
                         <div id="inspector-result" class="inspector-result-box">
-                            <span style="color: var(--text-muted); font-size: 13px;">Ziad Darwin</span>
+                            <span style="color: var(--text-muted); font-size: 13px;">Select or type a dispatcher name</span>
                         </div>
                     </div>
                 </div>
@@ -402,7 +402,7 @@
                 <!-- Dispatching Toolbar -->
                 <div class="toolbar">
                     <div class="search-box">
-                        <input type="text" id="recv-branch-search" placeholder="Ziad Darwin" oninput="renderReceivingBranchesTable()">
+                        <input type="text" id="recv-branch-search" placeholder="Search branch or dispatcher..." oninput="renderReceivingBranchesTable()">
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                         <button class="btn btn-warning" style="width: auto;" onclick="clearDispatchPlan()">New Dispatch Plan</button>
@@ -647,7 +647,7 @@
 
                 <div class="toolbar">
                     <div class="search-box">
-                        <input type="text" id="search-input" placeholder="Ziad Darwin" oninput="filterBranches()">
+                        <input type="text" id="search-input" placeholder="Search branch or dispatcher..." oninput="filterBranches()">
                     </div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                         <button class="btn btn-warning" onclick="startNewPlan()">New Plan</button>
@@ -1106,7 +1106,7 @@
                     id: c.id || ('cat_' + Math.random().toString(36).slice(2)),
                     name: c.name || "Category",
                     requiredCount: Math.max(1, parseInt(c.requiredCount) || 1),
-                    members: normalizeArray(c.members).map(x => x || "")
+                    members: normalizeArray(c.members).map(x => String(x || "").trim())
                 }))
                 : JSON.parse(JSON.stringify(DEFAULT_RECEIVING_CATEGORIES));
             receivingState.dispatchRecords = normalizeArray(data.dispatchRecords);
@@ -1261,7 +1261,7 @@
             if(!box) return;
             const query = (document.getElementById('inspector-search-input')?.value || '').trim().toLowerCase();
             if(!query) {
-                box.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Ziad Darwin</span>';
+                box.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Select or type a dispatcher name</span>';
                 return;
             }
 
@@ -1281,7 +1281,7 @@
             let yesterdayRec = records.find(r => r.dateIso === yesterdayIso) || records.find(r => r.dateIso !== todayIso);
 
             if(matchedNames.size === 0) {
-                box.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">${query}</span>`;
+                box.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">No match for "${query}"</span>`;
                 return;
             }
 
@@ -1572,7 +1572,7 @@
             const rBody = document.getElementById('recv-receiving-team-tbody');
             if(dBody) {
                 dBody.innerHTML = receivingState.dispatchTeam.length === 0
-                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Ziad Darwin - 94531</td></tr>'
+                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No dispatchers added yet</td></tr>'
                     : receivingState.dispatchTeam.map((m, i) => `
                         <tr>
                             <td>${i + 1}</td>
@@ -1584,7 +1584,7 @@
             }
             if(rBody) {
                 rBody.innerHTML = receivingState.receivingTeam.length === 0
-                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Ziad Darwin - 94531</td></tr>'
+                    ? '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No receiving members added yet</td></tr>'
                     : receivingState.receivingTeam.map((m, i) => `
                         <tr>
                             <td>${i + 1}</td>
@@ -1675,7 +1675,7 @@
                     id: c.id || ('cat_' + Math.random().toString(36).slice(2)),
                     name: c.name || "Category",
                     requiredCount: Math.max(1, parseInt(c.requiredCount) || 1),
-                    members: normalizeArray(c.members).map(x => x || "")
+                    members: normalizeArray(c.members).map(x => String(x || "").trim())
                 }));
             }
             saveReceivingToCloud();
@@ -1692,7 +1692,7 @@
             if(dContainer) {
                 const dRecs = receivingState.dispatchRecords || [];
                 dContainer.innerHTML = dRecs.length === 0
-                    ? '<p style="color: var(--text-muted); font-size: 13px;">Ziad Darwin (94531)</p>'
+                    ? '<p style="color: var(--text-muted); font-size: 13px;">No saved dispatching records yet</p>'
                     : dRecs.map((rec, idx) => `
                         <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                             <div>
@@ -1711,7 +1711,7 @@
             if(rContainer) {
                 const rRecs = receivingState.receivingRecords || [];
                 rContainer.innerHTML = rRecs.length === 0
-                    ? '<p style="color: var(--text-muted); font-size: 13px;">Ziad Darwin (94531)</p>'
+                    ? '<p style="color: var(--text-muted); font-size: 13px;">No saved receiving records yet</p>'
                     : rRecs.map((rec, idx) => `
                         <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                             <div>
@@ -1839,9 +1839,9 @@
             if(data.allocations !== undefined) shiftData[key].allocations = data.allocations || {};
             if(data.supportsAllocation !== undefined) {
                 shiftData[key].supportsAllocation = {
-                    snacks: normalizeArray(data.supportsAllocation.snacks).map(x => x || ""),
-                    chocolate: normalizeArray(data.supportsAllocation.chocolate).map(x => x || ""),
-                    ambient: normalizeArray(data.supportsAllocation.ambient).map(x => x || "")
+                    snacks: normalizeArray(data.supportsAllocation.snacks).map(x => String(x || "").trim()),
+                    chocolate: normalizeArray(data.supportsAllocation.chocolate).map(x => String(x || "").trim()),
+                    ambient: normalizeArray(data.supportsAllocation.ambient).map(x => String(x || "").trim())
                 };
             }
             if(data.dailyRecords !== undefined) {
@@ -1947,7 +1947,7 @@
             if(!tbody) return;
             tbody.innerHTML = '';
             if(cur.teamMembers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Ziad Darwin - 94531</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No team members added yet</td></tr>';
                 return;
             }
             cur.teamMembers.forEach((member, index) => {
@@ -1991,7 +1991,7 @@
             if(!tbody) return;
             tbody.innerHTML = '';
             if(cur.branchesList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">October 8</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No branches added yet</td></tr>';
                 return;
             }
             cur.branchesList.forEach((branch, index) => {
@@ -2095,7 +2095,7 @@
                 const list = cur.supportsAllocation[cat] || [];
                 
                 if(list.length === 0) {
-                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 12px;">Ziad Darwin (94531)</p>';
+                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 12px;">No support assigned</p>';
                     return;
                 }
 
@@ -2134,7 +2134,7 @@
             tbody.innerHTML = '';
 
             if(cur.branchesList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">October 8</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No branches available</td></tr>';
                 document.getElementById('stat-total').innerText = 0;
                 document.getElementById('stat-covered').innerText = 0;
                 document.getElementById('stat-once').innerText = 0;
@@ -2276,7 +2276,7 @@
             const filteredRecords = recordsList.filter(rec => (rec.dateStr || '').toLowerCase().includes(query) || (rec.dateIso || '').includes(query));
 
             if(filteredRecords.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted);">Ziad Darwin (94531)</p>';
+                container.innerHTML = '<p style="color: var(--text-muted);">No records saved yet</p>';
                 return;
             }
 
@@ -2324,7 +2324,7 @@
             });
 
             if(!branchesHtml) {
-                branchesHtml = '<tr><td colspan="3" style="text-align:center;">Ziad Darwin (94531)</td></tr>';
+                branchesHtml = '<tr><td colspan="3" style="text-align:center;">No branch assignments in this snapshot</td></tr>';
             }
 
             let snacksList = normalizeArray(rec.supports?.snacks);
@@ -2459,7 +2459,7 @@
             if(!container) return;
             container.innerHTML = '';
             if(cur.teamMembers.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted); font-size: 13px;">Ziad Darwin (94531)</p>';
+                container.innerHTML = '<p style="color: var(--text-muted); font-size: 13px;">No team members available</p>';
                 return;
             }
             cur.teamMembers.forEach(m => {
@@ -2535,7 +2535,7 @@
                     rowsHtml += `<tr><td>${idx++}</td><td>${branch}</td><td>${rep}</td></tr>`;
                 }
             });
-            expBranchesTbody.innerHTML = hasExportable ? rowsHtml : '<tr><td colspan="3" style="text-align:center;">Ziad Darwin (94531)</td></tr>';
+            expBranchesTbody.innerHTML = hasExportable ? rowsHtml : '<tr><td colspan="3" style="text-align:center;">No branch assignments</td></tr>';
 
             ['snacks', 'chocolate', 'ambient'].forEach(cat => {
                 const ul = document.getElementById(`export-${cat}-ul`);
